@@ -1,0 +1,209 @@
+import { createClassicMethod } from './methodClassic.js';
+import { createPoseMethod } from './methodPose.js';
+import { PARAMS, preprocess, estimateRate } from './pipeline.js';
+import { drawSignal } from './chart.js';
+
+const $ = (id) => document.getElementById(id);
+const video = $('video');
+const overlay = $('overlay');
+const octx = overlay.getContext('2d');
+const chart = $('chart');
+const stage = $('stage');
+const methodButtons = document.querySelectorAll('[data-method]');
+const css = getComputedStyle(document.documentElement);
+const PENCIL = css.getPropertyValue('--pencil').trim();
+const PAPER = css.getPropertyValue('--paper').trim();
+const rateFormat = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+const methods = { A: createClassicMethod(), B: createPoseMethod() };
+let method = null;
+let switchId = 0;
+let startTime = 0;       // performance.now() saat kamera menyala
+let samples = [];        // {t (detik sejak kamera menyala), v (posisi bahu, naik = positif)}
+let lastUpdate = 0;
+let frameTimes = [];
+
+function setStatus(text, kind = '') {
+  $('status').textContent = text;
+  $('status').dataset.kind = kind;
+}
+
+function setRate(rate) {
+  const el = $('rate');
+  el.textContent = rate == null ? '—' : rateFormat.format(rate);
+  el.toggleAttribute('data-empty', rate == null);
+}
+
+async function startCamera() {
+  $('start').disabled = true;
+  setStatus('Meminta izin kamera...', 'wait');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: 640, height: 480, facingMode: 'user' },
+      audio: false,
+    });
+    video.srcObject = stream;
+    await video.play();
+  } catch (e) {
+    $('start').disabled = false;
+    setStatus(`Kamera tidak bisa dibuka (${e.name}). Izinkan akses kamera di browser, lalu coba lagi.`, 'error');
+    return;
+  }
+  overlay.width = video.videoWidth;
+  overlay.height = video.videoHeight;
+  $('stage-empty').hidden = true;
+  methodButtons.forEach((b) => (b.disabled = false));
+  startTime = performance.now();
+  scheduleNext();
+  selectMethod('B');
+}
+
+async function selectMethod(key) {
+  const id = ++switchId;
+  const m = methods[key];
+  method = null;
+  samples = [];
+  setRate(null);
+  stage.dataset.method = key;
+  methodButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.method === key)));
+  $('plate-title').textContent = m.title;
+  $('plate-desc').textContent = m.desc;
+  setStatus(`Memuat ${m.label}...`, 'wait');
+  try {
+    await m.init();
+  } catch (e) {
+    if (id === switchId) setStatus(`${m.label} gagal dimuat (${e.message}). Muat ulang halaman atau coba metode lain.`, 'error');
+    return;
+  }
+  if (id !== switchId) return; // pengguna sudah pindah metode lagi saat memuat
+  m.reset();
+  method = m;
+}
+
+// Dipanggil sekali per frame kamera baru (requestAnimationFrame hanya cadangan untuk browser lama).
+function scheduleNext() {
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(loop);
+  else requestAnimationFrame(loop);
+}
+
+function loop(now) {
+  scheduleNext();
+  if (!method) return;
+
+  const result = method.track(video, now);
+  drawOverlay(result);
+
+  // Waktu nyata tiap frame dicatat; fps tidak dianggap tetap.
+  const t = (now - startTime) / 1000;
+  if (result.y != null) samples.push({ t, v: -result.y }); // y layar ke bawah, jadi dibalik: bahu naik = sinyal naik
+  while (samples.length && t - samples[0].t > PARAMS.windowSec) samples.shift();
+
+  frameTimes.push(t);
+  while (t - frameTimes[0] > 1) frameTimes.shift();
+  $('fps').textContent = `${frameTimes.length} fps`;
+
+  const ts = samples.map((s) => s.t);
+  const raw = samples.map((s) => s.v);
+  const processed = ts.length ? preprocess(ts, raw) : [];
+  drawSignal(chart, t, ts, [
+    { values: raw, color: 'raw', width: 2 },
+    { values: processed, color: 'pencil', width: 3.5 },
+  ], PARAMS.windowSec);
+
+  if (now - lastUpdate >= PARAMS.updateMs) {
+    lastUpdate = now;
+    updateRate(result, ts, processed);
+  }
+}
+
+function updateRate(result, ts, processed) {
+  const hint = method.hint();
+  if (hint) return setStatus(hint, 'warn');
+  if (result.y == null) return setStatus('Bahu tidak terdeteksi. Mundur sedikit sampai kedua bahu terlihat.', 'warn');
+
+  const span = ts.length > 1 ? ts[ts.length - 1] - ts[0] : 0;
+  if (span < PARAMS.minSec) {
+    setRate(null);
+    return setStatus(`Mengumpulkan data... ${Math.floor(span)} dari ${PARAMS.minSec} detik`, 'wait');
+  }
+  setRate(estimateRate(ts, processed));
+  setStatus('Bahu terlacak. Angka diperbarui tiap detik.');
+}
+
+// Setiap tanda digambar dua kali: halo kertas di bawah, biru pensil di atas,
+// supaya tetap terlihat di baju gelap, proyektor, dan rekaman layar.
+function drawOverlay({ points, boxes, lines = [] }) {
+  octx.clearRect(0, 0, overlay.width, overlay.height);
+  octx.lineJoin = 'round';
+  octx.lineCap = 'round';
+
+  for (const [color, width] of [[PAPER, 8], [PENCIL, 4]]) {
+    octx.strokeStyle = color;
+    octx.lineWidth = width;
+    for (const b of boxes) octx.strokeRect(b.x, b.y, b.w, b.h);
+  }
+
+  for (const [color, width] of [[PAPER, 10], [PENCIL, 5]]) {
+    octx.strokeStyle = color;
+    octx.lineWidth = width;
+    for (const l of lines) {
+      octx.beginPath();
+      octx.moveTo(l.x - 12, l.y);
+      octx.lineTo(l.x + l.w + 12, l.y);
+      octx.stroke();
+    }
+  }
+
+  for (const p of points) {
+    octx.beginPath();
+    octx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+    octx.fillStyle = PAPER;
+    octx.fill();
+    octx.lineWidth = 4;
+    octx.strokeStyle = PENCIL;
+    octx.stroke();
+    if (p.label) drawLabel(p.label, p.x, p.y - 22);
+  }
+}
+
+// Kanvas dicerminkan lewat CSS, jadi teks dibalik sekali lagi agar terbaca normal.
+function drawLabel(text, x, y) {
+  octx.save();
+  octx.translate(x, y);
+  octx.scale(-1, 1);
+  octx.font = '700 18px "Archivo", sans-serif';
+  const w = octx.measureText(text).width + 14;
+  octx.fillStyle = PENCIL;
+  octx.fillRect(-w / 2, -14, w, 26);
+  octx.fillStyle = PAPER;
+  octx.textAlign = 'center';
+  octx.textBaseline = 'middle';
+  octx.fillText(text, 0, 0);
+  octx.restore();
+}
+
+// Ubah posisi pointer di layar ke koordinat video (layar dicerminkan, object-fit: contain).
+function toVideoCoords(e) {
+  const r = overlay.getBoundingClientRect();
+  const scale = Math.min(r.width / overlay.width, r.height / overlay.height);
+  const offX = (r.width - overlay.width * scale) / 2;
+  const offY = (r.height - overlay.height * scale) / 2;
+  const xMirrored = r.width - (e.clientX - r.left);
+  return [(xMirrored - offX) / scale, (e.clientY - r.top - offY) / scale];
+}
+
+for (const type of ['down', 'move', 'up']) {
+  overlay.addEventListener('pointer' + type, (e) => {
+    if (!method?.onPointer) return;
+    if (type === 'down') overlay.setPointerCapture(e.pointerId);
+    method.onPointer(type, ...toVideoCoords(e));
+  });
+}
+
+$('window').textContent = PARAMS.windowSec;
+methodButtons.forEach((b) => {
+  b.disabled = true; // aktif setelah kamera menyala
+  b.addEventListener('click', () => selectMethod(b.dataset.method));
+});
+$('start').addEventListener('click', startCamera);
+drawSignal(chart, PARAMS.windowSec, [], [], PARAMS.windowSec);
