@@ -157,10 +157,21 @@ function updateRate(result, ts, processed) {
 
 // Setiap tanda digambar dua kali: halo kertas di bawah, biru pensil di atas,
 // supaya tetap terlihat di baju gelap, proyektor, dan rekaman layar.
-function drawOverlay({ points, boxes, lines = [] }) {
+function drawOverlay({ points, boxes, lines = [], dots = [] }) {
   octx.clearRect(0, 0, overlay.width, overlay.height);
   octx.lineJoin = "round";
   octx.lineCap = "round";
+
+  // titik-titik kecil yang dilacak optical flow (Metode A)
+  for (const d of dots) {
+    octx.beginPath();
+    octx.arc(d.x, d.y, 3, 0, Math.PI * 2);
+    octx.fillStyle = PENCIL;
+    octx.fill();
+    octx.lineWidth = 1.5;
+    octx.strokeStyle = PAPER;
+    octx.stroke();
+  }
 
   for (const [color, width] of [
     [PAPER, 8],
