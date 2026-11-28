@@ -1,61 +1,67 @@
-import { createClassicMethod } from './methodClassic.js';
-import { createPoseMethod } from './methodPose.js';
-import { PARAMS, preprocess, estimateRate } from './pipeline.js';
-import { drawSignal } from './chart.js';
+import { createClassicMethod } from "./methodClassic.js";
+import { createPoseMethod } from "./methodPose.js";
+import { PARAMS, preprocess, estimateRate } from "./pipeline.js";
+import { drawSignal } from "./chart.js";
 
 const $ = (id) => document.getElementById(id);
-const video = $('video');
-const overlay = $('overlay');
-const octx = overlay.getContext('2d');
-const chart = $('chart');
-const stage = $('stage');
-const methodButtons = document.querySelectorAll('[data-method]');
+const video = $("video");
+const overlay = $("overlay");
+const octx = overlay.getContext("2d");
+const chart = $("chart");
+const stage = $("stage");
+const methodButtons = document.querySelectorAll("[data-method]");
 const css = getComputedStyle(document.documentElement);
-const PENCIL = css.getPropertyValue('--pencil').trim();
-const PAPER = css.getPropertyValue('--paper').trim();
-const rateFormat = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const PENCIL = css.getPropertyValue("--pencil").trim();
+const PAPER = css.getPropertyValue("--paper").trim();
+const rateFormat = new Intl.NumberFormat("id-ID", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
 
 const methods = { A: createClassicMethod(), B: createPoseMethod() };
 let method = null;
 let switchId = 0;
-let startTime = 0;       // performance.now() saat kamera menyala
-let samples = [];        // {t (detik sejak kamera menyala), v (posisi bahu, naik = positif)}
+let startTime = 0;
+let samples = [];
 let lastUpdate = 0;
 let frameTimes = [];
 
-function setStatus(text, kind = '') {
-  $('status').textContent = text;
-  $('status').dataset.kind = kind;
+function setStatus(text, kind = "") {
+  $("status").textContent = text;
+  $("status").dataset.kind = kind;
 }
 
 function setRate(rate) {
-  const el = $('rate');
-  el.textContent = rate == null ? '—' : rateFormat.format(rate);
-  el.toggleAttribute('data-empty', rate == null);
+  const el = $("rate");
+  el.textContent = rate == null ? "—" : rateFormat.format(rate);
+  el.toggleAttribute("data-empty", rate == null);
 }
 
 async function startCamera() {
-  $('start').disabled = true;
-  setStatus('Meminta izin kamera...', 'wait');
+  $("start").disabled = true;
+  setStatus("Meminta izin kamera...", "wait");
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: 640, height: 480, facingMode: 'user' },
+      video: { width: 640, height: 480, facingMode: "user" },
       audio: false,
     });
     video.srcObject = stream;
     await video.play();
   } catch (e) {
-    $('start').disabled = false;
-    setStatus(`Kamera tidak bisa dibuka (${e.name}). Izinkan akses kamera di browser, lalu coba lagi.`, 'error');
+    $("start").disabled = false;
+    setStatus(
+      `Kamera tidak bisa dibuka (${e.name}). Izinkan akses kamera di browser, lalu coba lagi.`,
+      "error",
+    );
     return;
   }
   overlay.width = video.videoWidth;
   overlay.height = video.videoHeight;
-  $('stage-empty').hidden = true;
+  $("stage-empty").hidden = true;
   methodButtons.forEach((b) => (b.disabled = false));
   startTime = performance.now();
   scheduleNext();
-  selectMethod('B');
+  selectMethod("B");
 }
 
 async function selectMethod(key) {
@@ -65,14 +71,20 @@ async function selectMethod(key) {
   samples = [];
   setRate(null);
   stage.dataset.method = key;
-  methodButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.method === key)));
-  $('plate-title').textContent = m.title;
-  $('plate-desc').textContent = m.desc;
-  setStatus(`Memuat ${m.label}...`, 'wait');
+  methodButtons.forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.method === key)),
+  );
+  $("plate-title").textContent = m.title;
+  $("plate-desc").textContent = m.desc;
+  setStatus(`Memuat ${m.label}...`, "wait");
   try {
     await m.init();
   } catch (e) {
-    if (id === switchId) setStatus(`${m.label} gagal dimuat (${e.message}). Muat ulang halaman atau coba metode lain.`, 'error');
+    if (id === switchId)
+      setStatus(
+        `${m.label} gagal dimuat (${e.message}). Muat ulang halaman atau coba metode lain.`,
+        "error",
+      );
     return;
   }
   if (id !== switchId) return; // pengguna sudah pindah metode lagi saat memuat
@@ -100,15 +112,21 @@ function loop(now) {
 
   frameTimes.push(t);
   while (t - frameTimes[0] > 1) frameTimes.shift();
-  $('fps').textContent = `${frameTimes.length} fps`;
+  $("fps").textContent = `${frameTimes.length} fps`;
 
   const ts = samples.map((s) => s.t);
   const raw = samples.map((s) => s.v);
   const processed = ts.length ? preprocess(ts, raw) : [];
-  drawSignal(chart, t, ts, [
-    { values: raw, color: 'raw', width: 2 },
-    { values: processed, color: 'pencil', width: 3.5 },
-  ], PARAMS.windowSec);
+  drawSignal(
+    chart,
+    t,
+    ts,
+    [
+      { values: raw, color: "raw", width: 2 },
+      { values: processed, color: "pencil", width: 3.5 },
+    ],
+    PARAMS.windowSec,
+  );
 
   if (now - lastUpdate >= PARAMS.updateMs) {
     lastUpdate = now;
@@ -118,32 +136,45 @@ function loop(now) {
 
 function updateRate(result, ts, processed) {
   const hint = method.hint();
-  if (hint) return setStatus(hint, 'warn');
-  if (result.y == null) return setStatus('Bahu tidak terdeteksi. Mundur sedikit sampai kedua bahu terlihat.', 'warn');
+  if (hint) return setStatus(hint, "warn");
+  if (result.y == null)
+    return setStatus(
+      "Bahu tidak terdeteksi. Mundur sedikit sampai kedua bahu terlihat.",
+      "warn",
+    );
 
   const span = ts.length > 1 ? ts[ts.length - 1] - ts[0] : 0;
   if (span < PARAMS.minSec) {
     setRate(null);
-    return setStatus(`Mengumpulkan data... ${Math.floor(span)} dari ${PARAMS.minSec} detik`, 'wait');
+    return setStatus(
+      `Mengumpulkan data... ${Math.floor(span)} dari ${PARAMS.minSec} detik`,
+      "wait",
+    );
   }
   setRate(estimateRate(ts, processed));
-  setStatus('Bahu terlacak. Angka diperbarui tiap detik.');
+  setStatus("Bahu terlacak. Angka diperbarui tiap detik.");
 }
 
 // Setiap tanda digambar dua kali: halo kertas di bawah, biru pensil di atas,
 // supaya tetap terlihat di baju gelap, proyektor, dan rekaman layar.
 function drawOverlay({ points, boxes, lines = [] }) {
   octx.clearRect(0, 0, overlay.width, overlay.height);
-  octx.lineJoin = 'round';
-  octx.lineCap = 'round';
+  octx.lineJoin = "round";
+  octx.lineCap = "round";
 
-  for (const [color, width] of [[PAPER, 8], [PENCIL, 4]]) {
+  for (const [color, width] of [
+    [PAPER, 8],
+    [PENCIL, 4],
+  ]) {
     octx.strokeStyle = color;
     octx.lineWidth = width;
     for (const b of boxes) octx.strokeRect(b.x, b.y, b.w, b.h);
   }
 
-  for (const [color, width] of [[PAPER, 10], [PENCIL, 5]]) {
+  for (const [color, width] of [
+    [PAPER, 10],
+    [PENCIL, 5],
+  ]) {
     octx.strokeStyle = color;
     octx.lineWidth = width;
     for (const l of lines) {
@@ -176,8 +207,8 @@ function drawLabel(text, x, y) {
   octx.fillStyle = PENCIL;
   octx.fillRect(-w / 2, -14, w, 26);
   octx.fillStyle = PAPER;
-  octx.textAlign = 'center';
-  octx.textBaseline = 'middle';
+  octx.textAlign = "center";
+  octx.textBaseline = "middle";
   octx.fillText(text, 0, 0);
   octx.restore();
 }
@@ -192,18 +223,18 @@ function toVideoCoords(e) {
   return [(xMirrored - offX) / scale, (e.clientY - r.top - offY) / scale];
 }
 
-for (const type of ['down', 'move', 'up']) {
-  overlay.addEventListener('pointer' + type, (e) => {
+for (const type of ["down", "move", "up"]) {
+  overlay.addEventListener("pointer" + type, (e) => {
     if (!method?.onPointer) return;
-    if (type === 'down') overlay.setPointerCapture(e.pointerId);
+    if (type === "down") overlay.setPointerCapture(e.pointerId);
     method.onPointer(type, ...toVideoCoords(e));
   });
 }
 
-$('window').textContent = PARAMS.windowSec;
+$("window").textContent = PARAMS.windowSec;
 methodButtons.forEach((b) => {
   b.disabled = true; // aktif setelah kamera menyala
-  b.addEventListener('click', () => selectMethod(b.dataset.method));
+  b.addEventListener("click", () => selectMethod(b.dataset.method));
 });
-$('start').addEventListener('click', startCamera);
+$("start").addEventListener("click", startCamera);
 drawSignal(chart, PARAMS.windowSec, [], [], PARAMS.windowSec);
