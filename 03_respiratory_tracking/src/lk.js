@@ -8,6 +8,46 @@ function muat(img, x, y, half) {
   return x - half >= 0 && y - half >= 0 && x + half < img.w - 1 && y + half < img.h - 1;
 }
 
+// Gaussian blur 5×5: kernel [1 4 6 4 1]/16 dijalankan mendatar lalu menegak
+// (sama dengan kernel 5×5 penuh, tapi lebih cepat). Tepi gambar memakai piksel terdekat.
+export function blur5({ data, w, h }) {
+  const k = [1 / 16, 4 / 16, 6 / 16, 4 / 16, 1 / 16];
+  const tmp = new Float32Array(w * h);
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let s = 0;
+      for (let i = -2; i <= 2; i++) s += k[i + 2] * data[y * w + Math.min(w - 1, Math.max(0, x + i))];
+      tmp[y * w + x] = s;
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let s = 0;
+      for (let i = -2; i <= 2; i++) s += k[i + 2] * tmp[Math.min(h - 1, Math.max(0, y + i)) * w + x];
+      out[y * w + x] = s;
+    }
+  }
+  return { data: out, w, h };
+}
+
+// Equalisasi histogram: kecerahan dipetakan lewat CDF (sebaran kumulatif) supaya
+// tersebar merata di 0–255. Dihitung ulang tiap frame dari seluruh gambar.
+export function equalize({ data, w, h }) {
+  const hist = new Uint32Array(256);
+  for (const v of data) hist[Math.min(255, Math.max(0, Math.round(v)))]++;
+  const cdf = new Float32Array(256);
+  let sum = 0;
+  for (let i = 0; i < 256; i++) cdf[i] = sum += hist[i];
+  const min = cdf.find((c) => c > 0);
+  const range = data.length - min || 1;
+  const out = new Float32Array(data.length);
+  for (let i = 0; i < data.length; i++) {
+    out[i] = ((cdf[Math.min(255, Math.max(0, Math.round(data[i])))] - min) / range) * 255;
+  }
+  return { data: out, w, h };
+}
+
 export function toGray(rgba, w, h) {
   const data = new Float32Array(w * h);
   for (let i = 0; i < data.length; i++) {

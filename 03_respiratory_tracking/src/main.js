@@ -72,6 +72,7 @@ async function selectMethod(key) {
   samples = [];
   setRate(null);
   stage.dataset.method = key;
+  $("prep").hidden = key !== "A"; // saklar preprocessing frame hanya untuk Metode A
   methodButtons.forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.method === key)),
   );
@@ -251,4 +252,5 @@ methodButtons.forEach((b) => {
 $("start").addEventListener("click", startCamera);
 // Ulangi pengukuran: kosongkan data dan mulai lagi dengan metode yang sama, kamera tetap menyala.
 $("reset").addEventListener("click", () => selectMethod(stage.dataset.method));
+$("prep").addEventListener("change", (e) => methods.A.setPrep(e.target.name, e.target.checked));
 drawSignal(chart, PARAMS.windowSec, [], [], PARAMS.windowSec);

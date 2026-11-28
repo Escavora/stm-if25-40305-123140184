@@ -1,7 +1,7 @@
 // Uji kecil tanpa browser: `node --test src/lk.test.js` dari folder 03_respiratory_tracking.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pyramid, goodFeatures, trackPoints } from './lk.js';
+import { pyramid, goodFeatures, trackPoints, blur5, equalize } from './lk.js';
 
 // Gambar bertekstur halus; dx, dy menggeser isinya.
 function scene(dx, dy, w = 160, h = 120) {
@@ -37,4 +37,27 @@ test('titik di tepi gambar tidak dilacak, bukan dijepit', () => {
   // titik yang ditarik keluar gambar dikembalikan sebagai null
   const lost = trackPoints(pyramid(img, 2), pyramid(scene(0, 12), 2), [[80, img.h - 12]]);
   assert.equal(lost[0], null);
+});
+
+test('blur 5×5 menjaga gambar rata dan meredam noise', () => {
+  const w = 40;
+  const h = 30;
+  const flat = blur5({ data: new Float32Array(w * h).fill(100), w, h });
+  assert.ok(flat.data.every((v) => Math.abs(v - 100) < 1e-4), 'gambar rata ikut berubah');
+
+  const noisy = new Float32Array(w * h).map((_, i) => 100 + (i % 2 ? 20 : -20));
+  const out = blur5({ data: noisy, w, h }).data;
+  // bagian dalam saja: di 2 piksel tepi, piksel di luar gambar diganti piksel terdekat
+  const inner = out.filter((_, i) => i % w >= 2 && i % w < w - 2);
+  const spread = (a) => Math.max(...a) - Math.min(...a);
+  assert.ok(spread(inner) < spread(noisy) / 4, 'noise tidak teredam');
+});
+
+test('equalisasi merentangkan kontras rendah ke 0–255 tanpa membalik urutan terang', () => {
+  const w = 50;
+  const h = 2;
+  const data = new Float32Array(w * h).map((_, i) => 100 + (i % w) / 5); // hanya 100–110
+  const out = equalize({ data, w, h }).data;
+  assert.ok(Math.min(...out) < 5 && Math.max(...out) > 250, 'kontras tidak direntangkan');
+  for (let i = 1; i < w; i++) assert.ok(out[i] >= out[i - 1], 'urutan terang-gelap terbalik');
 });
