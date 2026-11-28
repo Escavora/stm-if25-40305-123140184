@@ -252,6 +252,22 @@ h1, h2, p, ol { margin: 0; }
   font-variant-numeric: tabular-nums;
 }
 
+.reset {
+  align-self: flex-start;
+  margin-top: 14px;
+  font: 600 0.9375rem/1 var(--ui);
+  padding: 10px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reset:hover { background: var(--ink); color: var(--paper); }
+.reset:disabled { cursor: default; opacity: 0.4; background: transparent; color: var(--ink); }
+
 .plate, .guide {
   margin-top: 20px;
   padding-top: 16px;
