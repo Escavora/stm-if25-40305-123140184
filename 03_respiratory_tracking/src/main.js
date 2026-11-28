@@ -59,6 +59,7 @@ async function startCamera() {
   overlay.height = video.videoHeight;
   $("stage-empty").hidden = true;
   methodButtons.forEach((b) => (b.disabled = false));
+  $("reset").disabled = false;
   startTime = performance.now();
   scheduleNext();
   selectMethod("B");
@@ -248,4 +249,6 @@ methodButtons.forEach((b) => {
   b.addEventListener("click", () => selectMethod(b.dataset.method));
 });
 $("start").addEventListener("click", startCamera);
+// Ulangi pengukuran: kosongkan data dan mulai lagi dengan metode yang sama, kamera tetap menyala.
+$("reset").addEventListener("click", () => selectMethod(stage.dataset.method));
 drawSignal(chart, PARAMS.windowSec, [], [], PARAMS.windowSec);

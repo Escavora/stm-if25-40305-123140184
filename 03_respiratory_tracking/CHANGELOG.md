@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `2026-11-28 22:27 WIB` — "Ulangi pengukuran" button that clears the signal and rate and starts a fresh measurement without turning the camera off (#3, @Escavora)
 - `2026-11-28 20:50 WIB` — Live webcam app that tracks the rise and fall of the shoulders, with a switch between a classical method (A) and a pose method (B), a scrolling breathing-signal chart, and a breathing-rate readout (#1, @Escavora)
 - `2026-11-28 20:50 WIB` — Self-hosted interface fonts, so the page loads no third-party font server (#1, @Escavora)
 
