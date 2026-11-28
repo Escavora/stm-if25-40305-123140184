@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hela Napas Pundak</title>
+    <meta
+      name="description"
+      content="Menghitung laju napas dari naik-turun bahu lewat webcam, langsung di browser."
+    />
+    <meta name="theme-color" content="#c41e2f" />
+    <link rel="icon" href="data:," />
+    <link
+      rel="preload"
+      href="fonts/archivo-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="band">
+      <div class="band-inner">
+        <h1 class="wordmark">Hela Napas Pundak</h1>
+        <div class="switch" role="group" aria-label="Metode tracking">
+          <button type="button" data-method="A" aria-pressed="false">
+            A · Klasik
+          </button>
+          <button type="button" data-method="B" aria-pressed="true">
+            B · Pose
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="stage" id="stage" aria-label="Video kamera">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="stage-empty" id="stage-empty">
+          <p class="stage-title">Kamera belum aktif</p>
+          <button type="button" id="start" class="start">Mulai kamera</button>
+          <p class="stage-note">Video hanya diproses di browser ini.</p>
+        </div>
+      </section>
+
+      <aside class="reading">
+        <div class="tempo" aria-live="polite">
+          <svg class="tempo-note" viewBox="0 0 24 48" aria-hidden="true">
+            <ellipse
+              cx="9"
+              cy="40"
+              rx="8.5"
+              ry="6"
+              transform="rotate(-20 9 40)"
+            />
+            <rect x="15.4" y="4" width="2.6" height="36" />
+          </svg>
+          <span class="tempo-eq" aria-hidden="true">=</span>
+          <span class="tempo-value" id="rate" data-empty>—</span>
+        </div>
+        <p class="tempo-unit">napas per menit</p>
+
+        <p class="status" id="status" data-kind="wait">
+          Tekan "Mulai kamera" lalu izinkan akses kamera.
+        </p>
+        <p class="meta">
+          <span id="fps">-- fps</span> · jendela
+          <span id="window">30</span> detik
+        </p>
+
+        <div class="plate">
+          <h2 id="plate-title">Metode B · Pose</h2>
+          <p id="plate-desc">
+            Titik bahu kiri (11) dan kanan (12) dari MediaPipe Pose Landmarker.
+          </p>
+        </div>
+
+        <div class="guide">
+          <h2>Sebelum mulai</h2>
+          <ol>
+            <li>
+              Duduk tegak menghadap kamera, kepala dan kedua bahu terlihat.
+            </li>
+            <li>Kamera setinggi dada, cahaya dari depan.</li>
+            <li>Badan diam, bernapas seperti biasa.</li>
+            <li>
+              Metode A: seret kotak di garis bahu, sertakan sedikit latar di
+              atasnya.
+            </li>
+          </ol>
+        </div>
+      </aside>
+
+      <section class="score" aria-labelledby="score-title">
+        <div class="score-head">
+          <h2 id="score-title">Sinyal napas, 30 detik terakhir</h2>
+          <p class="legend">
+            <span class="key key-raw">mentah</span>
+            <span class="key key-proc">setelah preprocessing</span>
+          </p>
+        </div>
+        <canvas
+          id="chart"
+          role="img"
+          aria-label="Grafik sinyal napas 30 detik terakhir"
+        ></canvas>
+      </section>
+    </main>
+
+    <footer class="foot">
+      Video diproses langsung di browser. Tidak ada frame yang disimpan atau
+      diunggah.
+    </footer>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
