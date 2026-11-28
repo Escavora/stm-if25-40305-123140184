@@ -1,102 +1,151 @@
-// Metode A: tanpa model pose. ROI bahu dipilih manual dengan menyeret kotak.
-// BASELINE: template matching vertikal (SAD) di sekitar ROI awal.
-// TODO: teknik tracking, cara memilih ROI, dan preprocessing frame adalah
-// rancangan pipeline; ganti bagian ini sesuai pilihanmu.
+// Metode A (klasik, tanpa model pose): optical flow Lucas-Kanade di ROI bahu.
+// - ROI dipilih manual dengan menyeret kotak di garis bahu pada video.
+// - Titik sudut di ROI dilacak frame demi frame; sinyal = median y semua titik.
+// - Kalau titik tersisa terlalu sedikit, titik dicari ulang di ROI yang sama dan sinyal disambung tanpa lompatan.
+import { toGray, pyramid, goodFeatures, trackPoints } from "./lk.js";
 
-const SEARCH = 15;   // TODO: rentang pencarian naik/turun (piksel)
+const MAX_TITIK = 60; // jumlah titik sudut maksimal di ROI
+const MIN_TITIK = 8; // di bawah ini, titik dicari ulang
 const MIN_SIZE = 16; // ukuran ROI minimal (piksel)
+const MAX_TINGGI = 120; // tinggi ROI maksimal (piksel video); lebih dari ini ikut mengambil wajah/dada
+const LEVEL = 2; // jumlah level piramida di atas gambar asli
+const PESAN_SERET =
+  "Seret kotak di garis bahu pada video, sertakan sedikit latar di atasnya.";
+const PESAN_DATAR =
+  "Area bahu kurang bertekstur. Seret kotak yang memuat tepi bahu dan sedikit latar.";
+const PESAN_BESAR =
+  "Kotak terlalu tinggi. Seret kotak yang lebih tipis, hanya di garis bahu, tanpa wajah atau dada.";
+
+function median(arr) {
+  const s = [...arr].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
 
 export function createClassicMethod() {
-  const work = document.createElement('canvas');
-  const wctx = work.getContext('2d', { willReadFrequently: true });
-  let roi = null;     // {x, y, w, h} posisi awal di koordinat video
-  let tpl = null;     // isi ROI (grayscale) saat dipilih
-  let pending = null; // ROI baru yang menunggu frame berikutnya untuk diambil template-nya
-  let drag = null;
+  const work = document.createElement("canvas");
+  const wctx = work.getContext("2d", { willReadFrequently: true });
 
-  function gray(x, y, w, h) {
-    const d = wctx.getImageData(x, y, w, h).data;
-    const g = new Float32Array(w * h);
-    for (let i = 0; i < g.length; i++) {
-      g[i] = 0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2];
-    }
-    return g;
+  let prevPyr = null; // piramida frame sebelumnya
+  let pts = null; // titik yang dilacak, [[x, y], ...]
+  let roi = null; // ROI yang diseret pengguna {x, y, w, h}
+  let pending = null; // ROI baru, dipakai di frame berikutnya
+  let drag = null;
+  let offset = 0; // penyambung sinyal saat titik dicari ulang
+  let lastY = null;
+  let note = PESAN_SERET; // pesan petunjuk untuk pengguna
+
+  function clampRoi({ x, y, w, h }) {
+    const x0 = Math.max(0, Math.round(x));
+    const y0 = Math.max(0, Math.round(y));
+    const x1 = Math.min(work.width, Math.round(x + w));
+    const y1 = Math.min(work.height, Math.round(y + h));
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+
+  // Cari titik sudut di dalam ROI. Kembalikan true kalau titiknya cukup.
+  function seed(img, box) {
+    const found = goodFeatures(img, box, { max: MAX_TITIK });
+    if (found.length < MIN_TITIK) return false;
+    pts = found;
+    // sambung sinyal: posisi baru dimulai dari nilai terakhir, bukan melompat
+    if (lastY != null) offset = lastY - median(pts.map((p) => p[1]));
+    return true;
   }
 
   function kotakDrag() {
-    const x = Math.round(Math.max(0, Math.min(drag.x0, drag.x1)));
-    const y = Math.round(Math.max(0, Math.min(drag.y0, drag.y1)));
-    const w = Math.round(Math.min(work.width, Math.max(drag.x0, drag.x1)) - x);
-    const h = Math.round(Math.min(work.height, Math.max(drag.y0, drag.y1)) - y);
-    return { x, y, w, h };
+    return clampRoi({
+      x: Math.min(drag.x0, drag.x1),
+      y: Math.min(drag.y0, drag.y1),
+      w: Math.abs(drag.x1 - drag.x0),
+      h: Math.abs(drag.y1 - drag.y0),
+    });
   }
 
   return {
-    label: 'Metode A (klasik)',
-    title: 'Metode A · Klasik',
-    desc: 'Kotak di garis bahu yang kamu seret, dilacak tanpa model pose.',
+    label: "Metode A (klasik)",
+    title: "Metode A · Klasik",
+    desc: "Titik di dalam kotak bahu yang kamu seret dilacak dengan optical flow Lucas-Kanade.",
 
     async init() {},
 
     reset() {
-      roi = tpl = pending = drag = null;
+      prevPyr = pts = roi = pending = drag = null;
+      offset = 0;
+      lastY = null;
+      note = PESAN_SERET;
     },
 
-    hint: () => (roi ? null : 'Seret kotak di garis bahu pada video untuk memilih area yang dilacak.'),
+    hint: () => note,
 
     // x, y sudah dalam koordinat video (bukan koordinat layar yang dicerminkan).
     onPointer(type, x, y) {
-      if (type === 'down') drag = { x0: x, y0: y, x1: x, y1: y };
+      if (type === "down") drag = { x0: x, y0: y, x1: x, y1: y };
       if (!drag) return;
       drag.x1 = x;
       drag.y1 = y;
-      if (type === 'up') {
+      if (type === "up") {
         const box = kotakDrag();
         drag = null;
-        if (box.w >= MIN_SIZE && box.h >= MIN_SIZE) pending = box;
+        if (box.h > MAX_TINGGI) {
+          // tolak: kotak lama ikut dibatalkan supaya pesan ini terlihat
+          roi = pts = pending = null;
+          note = PESAN_BESAR;
+        } else if (box.w >= MIN_SIZE && box.h >= MIN_SIZE) {
+          pending = box;
+        }
       }
     },
 
     track(video) {
-      if (work.width !== video.videoWidth || work.height !== video.videoHeight) {
-        work.width = video.videoWidth;
-        work.height = video.videoHeight;
+      const W = video.videoWidth;
+      const H = video.videoHeight;
+      if (work.width !== W || work.height !== H) {
+        work.width = W;
+        work.height = H;
       }
       wctx.drawImage(video, 0, 0);
+      const img = toGray(wctx.getImageData(0, 0, W, H).data, W, H);
+      const pyr = pyramid(img, LEVEL);
 
+      // 1. Lacak titik dari frame sebelumnya dengan Lucas-Kanade
+      if (pts && prevPyr) {
+        pts = trackPoints(prevPyr, pyr, pts).filter(Boolean);
+        if (pts.length < MIN_TITIK) pts = null;
+      }
+
+      // 2. ROI baru dari seretan pengguna (titiknya diambil dari frame ini)
       if (pending) {
         roi = pending;
-        tpl = gray(roi.x, roi.y, roi.w, roi.h);
         pending = null;
-      }
-      if (!roi) return { y: null, points: [], boxes: drag ? [kotakDrag()] : [] };
-
-      const top = Math.max(0, roi.y - SEARCH);
-      const bottom = Math.min(work.height, roi.y + roi.h + SEARCH);
-      const area = gray(roi.x, top, roi.w, bottom - top);
-
-      let best = Infinity;
-      let bestY = roi.y;
-      for (let oy = 0; oy + roi.h <= bottom - top; oy++) {
-        let sad = 0;
-        for (let r = 0; r < roi.h; r += 2) {
-          const a = (oy + r) * roi.w;
-          const b = r * roi.w;
-          for (let c = 0; c < roi.w; c += 2) sad += Math.abs(area[a + c] - tpl[b + c]);
-        }
-        if (sad < best) {
-          best = sad;
-          bestY = top + oy;
-        }
+        pts = null;
+        if (!seed(img, roi)) roi = null;
+        note = roi ? null : PESAN_DATAR;
+      } else if (!pts && roi) {
+        // 3. Titik habis: cari ulang di ROI yang sama
+        note = seed(img, roi) ? null : PESAN_DATAR;
       }
 
-      const box = { ...roi, y: bestY };
-      const y = bestY + roi.h / 2;
+      prevPyr = pyr;
+
+      const preview = drag ? [kotakDrag()] : [];
+      if (!pts)
+        return {
+          y: null,
+          points: [],
+          dots: [],
+          boxes: roi ? [roi, ...preview] : preview,
+        };
+
+      const yMedian = median(pts.map((p) => p[1]));
+      lastY = yMedian + offset;
+
       return {
-        y,
+        y: lastY,
         points: [],
-        lines: [{ x: roi.x, w: roi.w, y }], // garis bahu yang terlacak
-        boxes: drag ? [box, kotakDrag()] : [box],
+        dots: pts.map(([x, y]) => ({ x, y })),
+        lines: [{ x: roi.x, w: roi.w, y: yMedian }], // garis bahu yang terlacak
+        boxes: [roi, ...preview],
       };
     },
   };
