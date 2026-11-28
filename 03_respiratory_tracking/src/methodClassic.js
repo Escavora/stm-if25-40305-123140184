@@ -2,7 +2,7 @@
 // - ROI dipilih manual dengan menyeret kotak di garis bahu pada video.
 // - Titik sudut di ROI dilacak frame demi frame; sinyal = median y semua titik.
 // - Kalau titik tersisa terlalu sedikit, titik dicari ulang di ROI yang sama dan sinyal disambung tanpa lompatan.
-import { toGray, pyramid, goodFeatures, trackPoints } from "./lk.js";
+import { toGray, blur5, equalize, pyramid, goodFeatures, trackPoints } from "./lk.js";
 
 const MAX_TITIK = 60; // jumlah titik sudut maksimal di ROI
 const MIN_TITIK = 8; // di bawah ini, titik dicari ulang
@@ -34,6 +34,7 @@ export function createClassicMethod() {
   let offset = 0; // penyambung sinyal saat titik dicari ulang
   let lastY = null;
   let note = PESAN_SERET; // pesan petunjuk untuk pengguna
+  const prep = { blur: true, equalize: true }; // preprocessing frame, diatur saklar di layar
 
   function clampRoi({ x, y, w, h }) {
     const x0 = Math.max(0, Math.round(x));
@@ -78,6 +79,13 @@ export function createClassicMethod() {
 
     hint: () => note,
 
+    // Ganti langkah preprocessing. Frame sebelumnya diolah dengan cara lama, jadi
+    // titik dicari ulang di kotak yang sama (sinyal tetap disambung, tidak melompat).
+    setPrep(name, on) {
+      prep[name] = on;
+      prevPyr = pts = null;
+    },
+
     // x, y sudah dalam koordinat video (bukan koordinat layar yang dicerminkan).
     onPointer(type, x, y) {
       if (type === "down") drag = { x0: x, y0: y, x1: x, y1: y };
@@ -105,7 +113,11 @@ export function createClassicMethod() {
         work.height = H;
       }
       wctx.drawImage(video, 0, 0);
-      const img = toGray(wctx.getImageData(0, 0, W, H).data, W, H);
+      // Preprocessing frame: grayscale → blur 5×5 → equalisasi histogram.
+      // Blur lebih dulu supaya noise tidak ikut diperkuat equalisasi.
+      let img = toGray(wctx.getImageData(0, 0, W, H).data, W, H);
+      if (prep.blur) img = blur5(img);
+      if (prep.equalize) img = equalize(img);
       const pyr = pyramid(img, LEVEL);
 
       // 1. Lacak titik dari frame sebelumnya dengan Lucas-Kanade

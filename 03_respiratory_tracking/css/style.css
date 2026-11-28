@@ -287,6 +287,35 @@ h1, h2, p, ol { margin: 0; }
   max-width: 56ch;
 }
 
+.prep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.prep[hidden] { display: none; }
+
+.prep legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 2px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.prep label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.prep input { width: 18px; height: 18px; margin: 0; cursor: pointer; }
+
 .guide ol {
   margin-top: 6px;
   padding-left: 1.4em;
