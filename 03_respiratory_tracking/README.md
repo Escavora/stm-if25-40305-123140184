@@ -1,38 +1,81 @@
-# Sistem Teknologi Multimedia (IF25-40305)
-
-Repositori portofolio tugas mata kuliah Sistem Teknologi Multimedia
-Program Studi Teknik Informatika, Institut Teknologi Sumatera
-Semester Ganjil 2026/2027
+# Tugas 3 — Respiratory Tracking dari Gerak Bahu
 
 **Mohd. Musyaffa Alief Athallah — 123140184**
+IF25-40305 Sistem Teknologi Multimedia, Week 12
+Program Studi Teknik Informatika, Institut Teknologi Sumatera
 
-## Daftar Tugas
+Aplikasi webcam live yang melacak naik-turun bahu saat bernapas, mengubahnya menjadi sinyal napas, lalu menghitung laju napas (napas per menit). Dua metode tracking dibandingkan: metode klasik (tanpa model pose) dan landmark pose.
 
-| Folder                   | Tugas   | Topik                                                                 | Status  |
-| ------------------------ | ------- | --------------------------------------------------------------------- | ------- |
-| `02_audio_noise_statis/` | Tugas 2 | Analisis sinyal suara, visualisasi 4 dimensi, resampling dan aliasing | Selesai |
+## Tautan
 
-## Lingkungan Pengembangan
+| Item       | Tautan             |
+| ---------- | ------------------ |
+| URL app    | _(belum di-deploy)_ |
+| Video demo | _(belum diunggah)_  |
 
-Seluruh notebook dijalankan pada Python 3.13 dengan pustaka berikut:
+## Cara Pakai
 
-```bash
-numpy 2.5.3
-scipy 1.18.1
-librosa 1.0.0
-soundfile 0.14.0
-matplotlib 3.11.2
+1. Buka URL app, lalu izinkan akses kamera.
+2. Duduk tegak menghadap kamera pada jarak _(isi)_ cm, pastikan kedua bahu terlihat jelas.
+3. Pilih metode tracking: **Metode A (klasik)** atau **Metode B (pose)**.
+4. Bernapas seperti biasa. Laju napas muncul setelah data cukup terkumpul (sekitar _(isi)_ detik).
+
+## Rancangan Pipeline
+
+_(Ditulis sendiri: diagram alur dan alasan setiap langkah.)_
+
+```
+Webcam → Lacak bahu → Sinyal y(t) → Preprocessing → Laju napas
 ```
 
-## Menyiapkan lingkungan:
+**Metode A — Klasik:** _(teknik yang dipakai, cara memilih ROI, dan alasannya)_
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-python -m pip install ipykernel numpy scipy matplotlib librosa soundfile
-```
+**Metode B — Pose:** _(landmark yang dipakai, cara mengubah posisi bahu menjadi sinyal, dan alasannya)_
 
-## Catatan
+**Preprocessing:** _(urutan langkah dan alasannya)_
 
-Setiap folder tugas memiliki README tersendiri yang memuat setup, metadata,
-ringkasan temuan, serta keterbatasan metodologi.
+**Estimasi laju napas:** _(metode: hitung puncak, jarak antar puncak, atau FFT, beserta panjang jendela)_
+
+## Parameter Penting
+
+| Parameter                | Nilai | Alasan |
+| ------------------------ | ----- | ------ |
+| Panjang jendela analisis |       |        |
+| Pita filter              |       |        |
+| Interval pembaruan laju  |       |        |
+
+## Sinyal Sebelum dan Sesudah Preprocessing
+
+_(Grafik sinyal mentah dan sinyal hasil preprocessing, disimpan di `img/`, beserta pengaruhnya pada angka laju napas.)_
+
+## Uji Mandiri
+
+Napas dihitung manual selama 1 menit sambil app berjalan.
+
+| Skenario     | Hitungan manual (napas/menit) | Metode A | Metode B |
+| ------------ | ----------------------------- | -------- | -------- |
+| Napas normal |                               |          |          |
+| Napas pelan  |                               |          |          |
+| Napas cepat  |                               |          |          |
+
+## Kesimpulan
+
+_(Metode dan preprocessing terbaik beserta alasannya.)_
+
+## Keterbatasan
+
+_(Kondisi saat app gagal atau kurang akurat, mis. gerak badan, cahaya redup, pakaian longgar.)_
+
+## Privasi
+
+_(Jelaskan apakah video diproses di browser atau di server, dan apakah ada frame yang disimpan atau diunggah.)_
+
+## Penggunaan AI
+
+_(Bagian mana yang dibantu AI, mis. penulisan UI, pemanggilan kamera, grafik, debugging.)_
+
+## Daftar Berkas
+
+| Berkas | Keterangan |
+| ------ | ---------- |
+| `img/` | Grafik sinyal sebelum dan sesudah preprocessing |
