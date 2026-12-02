@@ -10,15 +10,15 @@ Aplikasi webcam live yang melacak naik-turun bahu saat bernapas, mengubahnya men
 
 ## Tautan
 
-| Item       | Tautan             |
-| ---------- | ------------------ |
+| Item       | Tautan              |
+| ---------- | ------------------- |
 | URL app    | _(belum di-deploy)_ |
 | Video demo | _(belum diunggah)_  |
 
 ## Cara Pakai
 
 1. Buka URL app, lalu izinkan akses kamera (kamera hanya bisa dibuka di HTTPS atau `localhost`).
-2. Duduk tegak menghadap kamera pada jarak _(isi)_ cm. Kepala dan kedua bahu harus terlihat, kamera setinggi dada, cahaya dari depan.
+2. Duduk tegak menghadap kamera pada jarak 70 cm. Kepala dan kedua bahu harus terlihat, kamera setinggi dada, cahaya dari depan.
 3. Pilih metode tracking: **Metode A (klasik)** atau **Metode B (pose)**.
    - Metode A: seret kotak tipis di garis bahu pada video, sertakan sedikit latar di atasnya, tanpa wajah atau dada.
    - Metode B: tidak perlu memilih apa-apa, titik bahu dan hidung dikenali otomatis.
@@ -70,21 +70,21 @@ Webcam → Lacak bahu (A atau B) → Sinyal y(t)
 
 > **DRAF.** Kolom alasan ditulis dari pertimbangan saat memilih. Nilai bertanda _(tinjau)_ belum diuji pada data nyata.
 
-| Parameter                          | Nilai                | Alasan                                                                                                                                        |
-| ---------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Panjang jendela analisis           | 30 detik             | Kompromi: cukup panjang untuk beberapa puncak pada napas normal sampai cepat, tapi tidak membuat pengguna menunggu lama. Jendela 60 detik terasa terlalu lama. Napas di bawah sekitar 9/menit mungkin belum menghasilkan 4 puncak. |
-| Data minimal sebelum angka tampil  | 20 detik             | Angka muncul lebih awal dari jendela yang belum penuh. Gerbang jumlah puncak tetap menahan angka sampai datanya cukup. Angka awal bisa kurang stabil. |
-| Interval pembaruan angka           | 2 detik              | Median 5 estimasi mencakup 10 detik; berguna meredam satu lonjakan pemilihan puncak.                                                         |
-| Laju resampling                    | 10 Hz _(tinjau)_     | Napas di bawah 0,5 Hz, jadi 10 Hz sudah jauh di atas batas Nyquist.                                                                           |
-| Pita filter                        | 0,1–0,5 Hz _(tinjau)_ | Setara 6–30 napas/menit. Membuang drift di bawah pita dan jitter di atasnya.                                                                  |
-| Arah filter                        | maju lalu mundur _(tinjau)_ | Puncak tidak bergeser waktunya. Konsekuensi: sampel paling baru di ujung jendela paling kurang andal.                                   |
-| Tinggi puncak minimum              | 30% puncak tertinggi _(tinjau)_ | Membuang riak kecil yang bukan napas.                                                                                              |
-| Jarak minimum antarpuncak          | 2 detik _(tinjau)_   | Setara 30 napas/menit, batas atas pita filter.                                                                                                |
-| Gerbang jumlah puncak              | minimal 4 _(tinjau)_ | Tiga selang cukup untuk median yang bermakna.                                                                                                 |
-| Gerbang keteraturan selang         | selisih ≤ 50% median _(tinjau)_ | Menolak jendela yang puncaknya tidak beraturan.                                                                                    |
-| Gerbang laju                       | 6–30 napas/menit _(tinjau)_ | Rentang lebar di sekitar napas istirahat yang umum (12–20/menit), selaras dengan pita filter.                                                                       |
-| Perataan angka                     | median 5 estimasi    | Meredam satu lonjakan tanpa terlalu memperlambat angka.                                                                                       |
-| ROI maksimal Metode A              | tinggi 120 px        | Lebih tinggi dari ini ikut mengambil wajah atau dada.                                                                                         |
+| Parameter                         | Nilai                           | Alasan                                                                                                                                                                                                                             |
+| --------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panjang jendela analisis          | 30 detik                        | Kompromi: cukup panjang untuk beberapa puncak pada napas normal sampai cepat, tapi tidak membuat pengguna menunggu lama. Jendela 60 detik terasa terlalu lama. Napas di bawah sekitar 9/menit mungkin belum menghasilkan 4 puncak. |
+| Data minimal sebelum angka tampil | 20 detik                        | Angka muncul lebih awal dari jendela yang belum penuh. Gerbang jumlah puncak tetap menahan angka sampai datanya cukup. Angka awal bisa kurang stabil.                                                                              |
+| Interval pembaruan angka          | 2 detik                         | Median 5 estimasi mencakup 10 detik; berguna meredam satu lonjakan pemilihan puncak.                                                                                                                                               |
+| Laju resampling                   | 10 Hz _(tinjau)_                | Napas di bawah 0,5 Hz, jadi 10 Hz sudah jauh di atas batas Nyquist.                                                                                                                                                                |
+| Pita filter                       | 0,1–0,5 Hz _(tinjau)_           | Setara 6–30 napas/menit. Membuang drift di bawah pita dan jitter di atasnya.                                                                                                                                                       |
+| Arah filter                       | maju lalu mundur _(tinjau)_     | Puncak tidak bergeser waktunya. Konsekuensi: sampel paling baru di ujung jendela paling kurang andal.                                                                                                                              |
+| Tinggi puncak minimum             | 30% puncak tertinggi _(tinjau)_ | Membuang riak kecil yang bukan napas.                                                                                                                                                                                              |
+| Jarak minimum antarpuncak         | 2 detik _(tinjau)_              | Setara 30 napas/menit, batas atas pita filter.                                                                                                                                                                                     |
+| Gerbang jumlah puncak             | minimal 4 _(tinjau)_            | Tiga selang cukup untuk median yang bermakna.                                                                                                                                                                                      |
+| Gerbang keteraturan selang        | selisih ≤ 50% median _(tinjau)_ | Menolak jendela yang puncaknya tidak beraturan.                                                                                                                                                                                    |
+| Gerbang laju                      | 6–30 napas/menit _(tinjau)_     | Rentang lebar di sekitar napas istirahat yang umum (12–20/menit), selaras dengan pita filter.                                                                                                                                      |
+| Perataan angka                    | median 5 estimasi               | Meredam satu lonjakan tanpa terlalu memperlambat angka.                                                                                                                                                                            |
+| ROI maksimal Metode A             | tinggi 120 px                   | Lebih tinggi dari ini ikut mengambil wajah atau dada.                                                                                                                                                                              |
 
 ## Sinyal Sebelum dan Sesudah Preprocessing
 
@@ -141,17 +141,17 @@ Hitungan manual, pengambilan data uji, grafik, hasil uji mandiri, dan kesimpulan
 
 ## Daftar Berkas
 
-| Berkas                   | Keterangan                                                           |
-| ------------------------ | -------------------------------------------------------------------- |
-| `index.html`             | Halaman utama                                                        |
-| `css/style.css`          | Tampilan                                                             |
-| `fonts/`                 | Font yang dihosting sendiri beserta keterangan sumbernya             |
-| `src/main.js`            | Alur utama: kamera, pergantian metode, grafik, tampilan angka        |
-| `src/methodClassic.js`   | Metode A: ROI manual dan pelacakan optical flow                      |
-| `src/methodPose.js`      | Metode B: MediaPipe Pose Landmarker                                  |
-| `src/lk.js`              | Lucas-Kanade piramida, blur 5×5, equalisasi, deteksi titik sudut     |
-| `src/pipeline.js`        | Preprocessing sinyal dan estimasi laju napas, beserta parameternya   |
-| `src/chart.js`           | Grafik sinyal napas                                                  |
-| `src/lk.test.js`, `src/pipeline.test.js` | Tes kecil, jalankan `node --test src/lk.test.js src/pipeline.test.js` |
-| `CHANGELOG.md`           | Riwayat perubahan                                                    |
-| `img/`                   | Grafik sinyal sebelum dan sesudah preprocessing _(diisi dari data uji)_ |
+| Berkas                                   | Keterangan                                                              |
+| ---------------------------------------- | ----------------------------------------------------------------------- |
+| `index.html`                             | Halaman utama                                                           |
+| `css/style.css`                          | Tampilan                                                                |
+| `fonts/`                                 | Font yang dihosting sendiri beserta keterangan sumbernya                |
+| `src/main.js`                            | Alur utama: kamera, pergantian metode, grafik, tampilan angka           |
+| `src/methodClassic.js`                   | Metode A: ROI manual dan pelacakan optical flow                         |
+| `src/methodPose.js`                      | Metode B: MediaPipe Pose Landmarker                                     |
+| `src/lk.js`                              | Lucas-Kanade piramida, blur 5×5, equalisasi, deteksi titik sudut        |
+| `src/pipeline.js`                        | Preprocessing sinyal dan estimasi laju napas, beserta parameternya      |
+| `src/chart.js`                           | Grafik sinyal napas                                                     |
+| `src/lk.test.js`, `src/pipeline.test.js` | Tes kecil, jalankan `node --test src/lk.test.js src/pipeline.test.js`   |
+| `CHANGELOG.md`                           | Riwayat perubahan                                                       |
+| `img/`                                   | Grafik sinyal sebelum dan sesudah preprocessing _(diisi dari data uji)_ |
