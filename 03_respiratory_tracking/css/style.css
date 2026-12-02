@@ -358,6 +358,7 @@ h1, h2, p, ol { margin: 0; }
 }
 
 .guide li + li { margin-top: 6px; }
+.guide[data-method="B"] .only-a { display: none; }
 .guide .reset { margin-top: 20px; }
 .guide li::marker { font-family: var(--display); font-weight: 700; color: var(--ink); }
 

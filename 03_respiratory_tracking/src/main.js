@@ -73,6 +73,7 @@ async function selectMethod(key) {
   resetRate();
   setRate(null);
   stage.dataset.method = key;
+  $("guide").dataset.method = key; // panduan menyembunyikan poin khusus Metode A saat B aktif
   $("prep").hidden = key !== "A"; // saklar preprocessing frame hanya untuk Metode A
   methodButtons.forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.method === key)),
