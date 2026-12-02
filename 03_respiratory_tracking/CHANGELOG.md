@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `2026-12-02 18:24 WIB` — The breathing rate is now computed from the time between breaths and shown as the median of the last five readings; no number is shown when too few breaths are found, their spacing is uneven, or the rate falls outside 6–30 per minute (f0ce6af, @Escavora)
 - `2026-12-02 18:14 WIB` — Both methods now clean the breathing signal before the rate is computed: it is smoothed onto an even time grid, the slow drift is removed, and only breathing-speed movement is kept (fc3cb05, @Escavora)
 - `2026-11-28 23:07 WIB` — Method A blurs and equalizes each frame before tracking, with on-screen switches to turn each step off for comparison (#4, @Escavora)
 - `2026-11-28 22:27 WIB` — "Ulangi pengukuran" button that clears the signal and rate and starts a fresh measurement without turning the camera off (#3, @Escavora)
