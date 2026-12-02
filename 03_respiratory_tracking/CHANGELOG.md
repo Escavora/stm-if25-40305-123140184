@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `2026-12-02 18:32 WIB` — The breathing rate now uses the last 60 seconds of signal, appears once the full window is collected, and updates every 2 seconds; the chart and page text show 60 seconds (918b7f6, @Escavora)
 - `2026-11-28 22:13 WIB` — Method A tracks points inside the dragged shoulder box with optical flow, keeps the signal continuous when points are re-seeded, and rejects boxes taller than 120 px (#2, @Escavora)
 - `2026-11-28 22:13 WIB` — Method B measures shoulder height relative to the nose and scaled by shoulder width, so head movement and seating distance affect the signal less (#2, @Escavora)
 
