@@ -74,7 +74,7 @@ Webcam → Lacak bahu (A atau B) → Sinyal y(t)
 | ---------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Panjang jendela analisis           | 30 detik             | Kompromi: cukup panjang untuk beberapa puncak pada napas normal sampai cepat, tapi tidak membuat pengguna menunggu lama. Jendela 60 detik terasa terlalu lama. Napas di bawah sekitar 9/menit mungkin belum menghasilkan 4 puncak. |
 | Data minimal sebelum angka tampil  | 20 detik             | Angka muncul lebih awal dari jendela yang belum penuh. Gerbang jumlah puncak tetap menahan angka sampai datanya cukup. Angka awal bisa kurang stabil. |
-| Interval pembaruan angka           | 2 detik              | Median 5 estimasi mencakup 10 detik, jadi lebih benar-benar menghaluskan daripada interval 1 detik.                                           |
+| Interval pembaruan angka           | 2 detik              | Median 5 estimasi mencakup 10 detik; berguna meredam satu lonjakan pemilihan puncak.                                                         |
 | Laju resampling                    | 10 Hz _(tinjau)_     | Napas di bawah 0,5 Hz, jadi 10 Hz sudah jauh di atas batas Nyquist.                                                                           |
 | Pita filter                        | 0,1–0,5 Hz _(tinjau)_ | Setara 6–30 napas/menit. Membuang drift di bawah pita dan jitter di atasnya.                                                                  |
 | Arah filter                        | maju lalu mundur _(tinjau)_ | Puncak tidak bergeser waktunya. Konsekuensi: sampel paling baru di ujung jendela paling kurang andal.                                   |
@@ -154,4 +154,4 @@ Hitungan manual, pengambilan data uji, grafik, hasil uji mandiri, dan kesimpulan
 | `src/chart.js`           | Grafik sinyal napas                                                  |
 | `src/lk.test.js`, `src/pipeline.test.js` | Tes kecil, jalankan `node --test src/lk.test.js src/pipeline.test.js` |
 | `CHANGELOG.md`           | Riwayat perubahan                                                    |
-| `img/`                   | Grafik sinyal sebelum dan sesudah preprocessing _(belum ada)_        |
+| `img/`                   | Grafik sinyal sebelum dan sesudah preprocessing _(diisi dari data uji)_ |
