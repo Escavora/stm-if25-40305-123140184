@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `2026-12-02 18:14 WIB` — Both methods now clean the breathing signal before the rate is computed: it is smoothed onto an even time grid, the slow drift is removed, and only breathing-speed movement is kept (fc3cb05, @Escavora)
 - `2026-11-28 23:07 WIB` — Method A blurs and equalizes each frame before tracking, with on-screen switches to turn each step off for comparison (#4, @Escavora)
 - `2026-11-28 22:27 WIB` — "Ulangi pengukuran" button that clears the signal and rate and starts a fresh measurement without turning the camera off (#3, @Escavora)
 - `2026-11-28 20:50 WIB` — Live webcam app that tracks the rise and fall of the shoulders, with a switch between a classical method (A) and a pose method (B), a scrolling breathing-signal chart, and a breathing-rate readout (#1, @Escavora)
