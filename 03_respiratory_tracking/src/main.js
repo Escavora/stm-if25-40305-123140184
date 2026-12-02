@@ -140,12 +140,15 @@ function loop(now) {
 
 function updateRate(result, ts, processed) {
   const hint = method.hint();
-  if (hint) return setStatus(hint, "warn");
-  if (result.y == null)
+  if (hint || result.y == null) {
+    // Angka lama tidak boleh tertinggal di layar saat bahu tidak terlacak.
+    setRate(null);
+    resetRate();
     return setStatus(
-      "Bahu tidak terdeteksi. Mundur sedikit sampai kedua bahu terlihat.",
+      hint || "Bahu tidak terdeteksi. Mundur sedikit sampai kedua bahu terlihat.",
       "warn",
     );
+  }
 
   const span = ts.length > 1 ? ts[ts.length - 1] - ts[0] : 0;
   if (span < PARAMS.minSec) {
