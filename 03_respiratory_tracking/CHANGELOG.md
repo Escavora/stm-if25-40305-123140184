@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `2026-12-02 20:54 WIB` — The unit under the breathing rate now reads "napas/menit (bpm)" (5e2b90e, @Escavora)
 - `2026-12-02 19:02 WIB` — The breathing rate now uses the last 30 seconds of signal and appears after 20 seconds instead of 58; the window length in the page text follows the setting (fac0cac, @Escavora)
 - `2026-12-02 18:54 WIB` — The "Panduan" dialog lists the box-dragging step only while Method A is active (acd6a65, @Escavora)
 - `2026-12-02 18:51 WIB` — The video and the breathing chart now fit on one screen without scrolling; the "Sebelum mulai" notes moved into a dialog opened by a "Panduan" button in the header (6980cee, @Escavora)
