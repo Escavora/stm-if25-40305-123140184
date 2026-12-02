@@ -25,4 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `2026-11-28 22:13 WIB` — Method A tracks points inside the dragged shoulder box with optical flow, keeps the signal continuous when points are re-seeded, and rejects boxes taller than 120 px (#2, @Escavora)
 - `2026-11-28 22:13 WIB` — Method B measures shoulder height relative to the nose and scaled by shoulder width, so head movement and seating distance affect the signal less (#2, @Escavora)
 
+### Fixed
+
+- `2026-12-02 20:42 WIB` — The breathing rate is cleared when the shoulders are not tracked, instead of staying on screen next to the "not detected" message (bda26da, @Escavora)
+
 [Unreleased]: https://github.com/Escavora/stm-if25-40305-123140184/commits/main/03_respiratory_tracking
