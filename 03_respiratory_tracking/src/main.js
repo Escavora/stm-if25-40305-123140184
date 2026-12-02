@@ -155,7 +155,7 @@ function updateRate(result, ts, processed) {
     );
   }
   setRate(estimateRate(ts, processed));
-  setStatus("Bahu terlacak. Angka diperbarui tiap detik.");
+  setStatus(`Bahu terlacak. Angka diperbarui tiap ${PARAMS.updateMs / 1000} detik.`);
 }
 
 // Setiap tanda digambar dua kali: halo kertas di bawah, biru pensil di atas,
