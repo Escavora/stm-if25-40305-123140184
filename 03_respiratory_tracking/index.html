@@ -23,13 +23,16 @@
     <header class="band">
       <div class="band-inner">
         <h1 class="wordmark">Hela Napas Pundak</h1>
-        <div class="switch" role="group" aria-label="Metode tracking">
-          <button type="button" data-method="A" aria-pressed="false">
-            A · Klasik
-          </button>
-          <button type="button" data-method="B" aria-pressed="true">
-            B · Pose
-          </button>
+        <div class="band-actions">
+          <button type="button" class="help" id="help">Panduan</button>
+          <div class="switch" role="group" aria-label="Metode tracking">
+            <button type="button" data-method="A" aria-pressed="false">
+              A · Klasik
+            </button>
+            <button type="button" data-method="B" aria-pressed="true">
+              B · Pose
+            </button>
+          </div>
         </div>
       </div>
     </header>
@@ -85,20 +88,6 @@
           </fieldset>
         </div>
 
-        <div class="guide">
-          <h2>Sebelum mulai</h2>
-          <ol>
-            <li>
-              Duduk tegak menghadap kamera, kepala dan kedua bahu terlihat.
-            </li>
-            <li>Kamera setinggi dada, cahaya dari depan.</li>
-            <li>Badan diam, bernapas seperti biasa.</li>
-            <li>
-              Metode A: seret kotak tipis di garis bahu, sertakan sedikit latar
-              di atasnya, tanpa wajah atau dada.
-            </li>
-          </ol>
-        </div>
       </aside>
 
       <section class="score" aria-labelledby="score-title">
@@ -121,6 +110,22 @@
       Video diproses langsung di browser. Tidak ada frame yang disimpan atau
       diunggah.
     </footer>
+
+    <dialog class="guide" id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">Sebelum mulai</h2>
+      <ol>
+        <li>Duduk tegak menghadap kamera, kepala dan kedua bahu terlihat.</li>
+        <li>Kamera setinggi dada, cahaya dari depan.</li>
+        <li>Badan diam, bernapas seperti biasa.</li>
+        <li>
+          Metode A: seret kotak tipis di garis bahu, sertakan sedikit latar di
+          atasnya, tanpa wajah atau dada.
+        </li>
+      </ol>
+      <form method="dialog">
+        <button class="reset">Mengerti</button>
+      </form>
+    </dialog>
 
     <script type="module" src="src/main.js"></script>
   </body>

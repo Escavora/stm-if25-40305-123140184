@@ -251,6 +251,8 @@ methodButtons.forEach((b) => {
   b.addEventListener("click", () => selectMethod(b.dataset.method));
 });
 $("start").addEventListener("click", startCamera);
+$("help").addEventListener("click", () => $("guide").showModal());
+$("guide").addEventListener("click", (e) => e.target === e.currentTarget && e.currentTarget.close()); // klik di luar kotak
 // Ulangi pengukuran: kosongkan data dan mulai lagi dengan metode yang sama, kamera tetap menyala.
 $("reset").addEventListener("click", () => selectMethod(stage.dataset.method));
 $("prep").addEventListener("change", (e) => methods.A.setPrep(e.target.name, e.target.checked));
