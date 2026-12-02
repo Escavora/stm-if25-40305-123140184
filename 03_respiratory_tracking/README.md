@@ -75,8 +75,9 @@ Webcam → Lacak bahu (A atau B) → Sinyal y(t)
 | Panjang jendela analisis           | 30 detik             | Kompromi: cukup panjang untuk beberapa puncak pada napas normal sampai cepat, tapi tidak membuat pengguna menunggu lama. Jendela 60 detik terasa terlalu lama. Napas di bawah sekitar 9/menit mungkin belum menghasilkan 4 puncak. |
 | Data minimal sebelum angka tampil  | 20 detik             | Angka muncul lebih awal dari jendela yang belum penuh. Gerbang jumlah puncak tetap menahan angka sampai datanya cukup. Angka awal bisa kurang stabil. |
 | Interval pembaruan angka           | 2 detik              | Median 5 estimasi mencakup 10 detik, jadi lebih benar-benar menghaluskan daripada interval 1 detik.                                           |
-| Laju resampling                    | 10 Hz                | Napas di bawah 0,5 Hz, jadi 10 Hz sudah jauh di atas batas Nyquist.                                                                           |
-| Pita filter                        | 0,1–0,5 Hz           | Setara 6–30 napas/menit. Membuang drift di bawah pita dan jitter di atasnya.                                                                  |
+| Laju resampling                    | 10 Hz _(tinjau)_     | Napas di bawah 0,5 Hz, jadi 10 Hz sudah jauh di atas batas Nyquist.                                                                           |
+| Pita filter                        | 0,1–0,5 Hz _(tinjau)_ | Setara 6–30 napas/menit. Membuang drift di bawah pita dan jitter di atasnya.                                                                  |
+| Arah filter                        | maju lalu mundur _(tinjau)_ | Puncak tidak bergeser waktunya. Konsekuensi: sampel paling baru di ujung jendela paling kurang andal.                                   |
 | Tinggi puncak minimum              | 30% puncak tertinggi _(tinjau)_ | Membuang riak kecil yang bukan napas.                                                                                              |
 | Jarak minimum antarpuncak          | 2 detik _(tinjau)_   | Setara 30 napas/menit, batas atas pita filter.                                                                                                |
 | Gerbang jumlah puncak              | minimal 4 _(tinjau)_ | Tiga selang cukup untuk median yang bermakna.                                                                                                 |
@@ -127,7 +128,7 @@ Video diproses sepenuhnya di browser. Tidak ada frame yang disimpan, diunggah, a
 
 > **DRAF.** Penulis harus memeriksa dan menyesuaikan bagian ini supaya sesuai kenyataan.
 
-Claude Code (Anthropic) dipakai sebagai asisten selama pengerjaan tugas ini. Rancangan pipeline (sumber sinyal, langkah preprocessing, cara menghitung laju napas, dan nilai parameter) dipilih sendiri oleh penulis dari beberapa opsi beserta konsekuensinya. Bagian yang dibantu AI:
+Claude Code (Anthropic) dipakai sebagai asisten selama pengerjaan tugas ini. Penulis memilih rancangan pipeline dari beberapa opsi beserta konsekuensinya: sumber sinyal tiap metode, langkah preprocessing sinyal (resample, detrend linear, band-pass Butterworth), cara menghitung laju napas (jarak antarpuncak, gerbang, median 5 estimasi), dan pengaturan jendela (30 detik, minimal 20 detik, pembaruan tiap 2 detik). Nilai angka bertanda _(tinjau)_ di tabel parameter, yaitu laju resampling 10 Hz, pita filter 0,1–0,5 Hz, arah filter, dan semua ambang puncak dan gerbang, adalah nilai awal yang diisi AI dan belum diputuskan penulis. Bagian yang dibantu AI:
 
 - penulisan kode antarmuka (HTML, CSS, grafik sinyal);
 - pemanggilan kamera dan alur utama aplikasi (`src/main.js`);
