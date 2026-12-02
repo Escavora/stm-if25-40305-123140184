@@ -1,6 +1,6 @@
 import { createClassicMethod } from "./methodClassic.js";
 import { createPoseMethod } from "./methodPose.js";
-import { PARAMS, preprocess, estimateRate } from "./pipeline.js";
+import { PARAMS, preprocess, estimateRate, resetRate } from "./pipeline.js";
 import { drawSignal } from "./chart.js";
 
 const $ = (id) => document.getElementById(id);
@@ -70,6 +70,7 @@ async function selectMethod(key) {
   const m = methods[key];
   method = null;
   samples = [];
+  resetRate();
   setRate(null);
   stage.dataset.method = key;
   $("prep").hidden = key !== "A"; // saklar preprocessing frame hanya untuk Metode A

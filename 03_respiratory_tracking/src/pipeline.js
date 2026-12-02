@@ -10,6 +10,13 @@ export const PARAMS = {
   bandLowHz: 0.1, // TODO: batas bawah band-pass (Hz) = 6 napas/menit
   bandHighHz: 0.5, // TODO: batas atas band-pass (Hz) = 30 napas/menit
   zeroPhase: true, // TODO: filter dua arah (tanpa pergeseran fase) atau satu arah
+  minPeakFrac: 0.3, // TODO: puncak harus setinggi sekian x puncak tertinggi di jendela
+  minPeakGapSec: 2, // TODO: jarak minimum antarpuncak (detik) = 30 napas/menit
+  minPeaks: 4, // TODO: gerbang: jumlah puncak minimum (3 selang)
+  maxSpread: 0.5, // TODO: gerbang: (selang terpanjang - terpendek) / median selang
+  minRate: 6, // TODO: gerbang: laju minimum yang dianggap masuk akal (napas/menit)
+  maxRate: 30, // TODO: gerbang: laju maksimum yang dianggap masuk akal (napas/menit)
+  smoothN: 5, // jumlah estimasi terakhir untuk median
 };
 
 // Interpolasi linear: nilai (xs, ys) di tiap titik `at`. xs naik, `at` naik.
@@ -90,17 +97,53 @@ export function preprocess(t, v) {
   return interp(grid, y, t.map((ti) => Math.min(ti, grid[grid.length - 1])));
 }
 
-// x: sinyal hasil preprocess. Kembalikan napas/menit, atau null kalau belum bisa dihitung.
-export function estimateRate(t, x) {
-  // BASELINE: hitung berapa kali sinyal naik melewati rata-ratanya.
-  // Tanpa preprocessing, noise membuat angka ini terlalu besar.
-  // TODO: ganti dengan metode penghitungan laju pilihanmu.
-  const n = x.length;
-  if (n < 2) return null;
-  const mean = x.reduce((a, b) => a + b, 0) / n;
-  let naik = 0;
-  for (let i = 1; i < n; i++) {
-    if (x[i - 1] < mean && x[i] >= mean) naik++;
+const median = (a) => {
+  const s = [...a].sort((p, q) => p - q);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+// Waktu puncak: maksimum lokal setinggi minimal minPeakFrac x puncak tertinggi.
+// Dua puncak yang lebih dekat dari minPeakGapSec dianggap satu (yang lebih tinggi dipakai).
+function findPeaks(t, x) {
+  const top = Math.max(...x);
+  const peaks = [];
+  if (top <= 0) return peaks;
+  for (let i = 1; i < x.length - 1; i++) {
+    if (x[i] <= x[i - 1] || x[i] < x[i + 1] || x[i] < PARAMS.minPeakFrac * top) continue;
+    const last = peaks.length - 1;
+    if (last < 0 || t[i] - t[peaks[last]] >= PARAMS.minPeakGapSec) peaks.push(i);
+    else if (x[i] > x[peaks[last]]) peaks[last] = i;
   }
-  return (naik / (t[n - 1] - t[0])) * 60;
+  return peaks.map((i) => t[i]);
+}
+
+// Satu estimasi dari jendela ini: 60 / median selang antarpuncak. null kalau gerbang menolak.
+function rawRate(t, x) {
+  const p = findPeaks(t, x);
+  if (p.length < PARAMS.minPeaks) return null;
+  const gaps = p.slice(1).map((v, i) => v - p[i]);
+  const med = median(gaps);
+  if ((Math.max(...gaps) - Math.min(...gaps)) / med > PARAMS.maxSpread) return null; // selang terlalu tidak teratur
+  const rate = 60 / med;
+  return rate >= PARAMS.minRate && rate <= PARAMS.maxRate ? rate : null;
+}
+
+// Estimasi terakhir untuk perataan median; dikosongkan saat gerbang menolak atau pengukuran diulang.
+const recent = [];
+export function resetRate() {
+  recent.length = 0;
+}
+
+// x: sinyal hasil preprocess. Kembalikan napas/menit, atau null kalau belum bisa dihitung.
+// Median dari smoothN estimasi terakhir (kurang dari itu pun dipakai apa adanya).
+export function estimateRate(t, x) {
+  const rate = x.length > 2 ? rawRate(t, x) : null;
+  if (rate == null) {
+    resetRate();
+    return null;
+  }
+  recent.push(rate);
+  if (recent.length > PARAMS.smoothN) recent.shift();
+  return median(recent);
 }
