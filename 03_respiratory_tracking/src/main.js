@@ -73,6 +73,7 @@ async function selectMethod(key) {
   resetRate();
   setRate(null);
   stage.dataset.method = key;
+  $("guide").dataset.method = key; // panduan menyembunyikan poin khusus Metode A saat B aktif
   $("prep").hidden = key !== "A"; // saklar preprocessing frame hanya untuk Metode A
   methodButtons.forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.method === key)),
@@ -251,6 +252,8 @@ methodButtons.forEach((b) => {
   b.addEventListener("click", () => selectMethod(b.dataset.method));
 });
 $("start").addEventListener("click", startCamera);
+$("help").addEventListener("click", () => $("guide").showModal());
+$("guide").addEventListener("click", (e) => e.target === e.currentTarget && e.currentTarget.close()); // klik di luar kotak
 // Ulangi pengukuran: kosongkan data dan mulai lagi dengan metode yang sama, kamera tetap menyala.
 $("reset").addEventListener("click", () => selectMethod(stage.dataset.method));
 $("prep").addEventListener("change", (e) => methods.A.setPrep(e.target.name, e.target.checked));

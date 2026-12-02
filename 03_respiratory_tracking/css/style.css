@@ -88,6 +88,26 @@ h1, h2, p, ol { margin: 0; }
   line-height: 1.1;
 }
 
+.band-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.help {
+  font: 600 0.9375rem/1 var(--ui);
+  padding: 10px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--cover-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.help:hover { text-decoration-thickness: 2px; }
+.help:focus-visible { outline-color: var(--cover-ink); }
+
 .switch {
   display: flex;
   border: 2px solid var(--cover-ink);
@@ -114,7 +134,9 @@ h1, h2, p, ol { margin: 0; }
 /* ---------- Halaman ---------- */
 
 .page {
-  --stage-w: clamp(320px, calc((100svh - var(--band-h) - 330px) * 4 / 3), 64%);
+  /* Lebar video dihitung supaya video + grafik muat dalam satu layar tanpa scroll.
+     270px = padding atas, jarak antarbaris, judul grafik, grafik, dan sedikit sisa. */
+  --stage-w: clamp(320px, calc((100svh - var(--band-h) - 270px) * 4 / 3), 64%);
   max-width: 1440px;
   margin: 0 auto;
   padding: 20px var(--gutter) 0;
@@ -268,7 +290,7 @@ h1, h2, p, ol { margin: 0; }
 .reset:hover { background: var(--ink); color: var(--paper); }
 .reset:disabled { cursor: default; opacity: 0.4; background: transparent; color: var(--ink); }
 
-.plate, .guide {
+.plate {
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--rule);
@@ -316,14 +338,28 @@ h1, h2, p, ol { margin: 0; }
 
 .prep input { width: 18px; height: 18px; margin: 0; cursor: pointer; }
 
-.guide ol {
-  margin-top: 6px;
-  padding-left: 1.4em;
-  color: var(--ink-2);
-  max-width: 56ch;
+/* ---------- Panduan (dialog) ---------- */
+
+.guide {
+  width: min(520px, calc(100vw - 32px));
+  padding: 24px 28px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
 }
 
-.guide li + li { margin-top: 2px; }
+.guide::backdrop { background: rgb(21 21 21 / 0.55); }
+
+.guide ol {
+  margin-top: 10px;
+  padding-left: 1.4em;
+  color: var(--ink-2);
+}
+
+.guide li + li { margin-top: 6px; }
+.guide[data-method="B"] .only-a { display: none; }
+.guide .reset { margin-top: 20px; }
 .guide li::marker { font-family: var(--display); font-weight: 700; color: var(--ink); }
 
 /* ---------- Paranada sinyal ---------- */
@@ -381,9 +417,13 @@ h1, h2, p, ol { margin: 0; }
 /* ---------- Laptop pendek (mis. 1366x768): beri lebar lebih untuk video ---------- */
 
 @media (min-width: 901px) and (max-height: 820px) {
-  .page { --stage-w: clamp(320px, calc((100svh - var(--band-h) - 270px) * 4 / 3), 64%); }
+  .page { --stage-w: clamp(320px, calc((100svh - var(--band-h) - 235px) * 4 / 3), 64%); }
   #chart { height: 136px; }
   .score-head { margin-bottom: 2px; }
+  /* Kolom kanan dirapatkan supaya tidak lebih tinggi dari video. */
+  .tempo-value { font-size: 4.5rem; }
+  .status { margin-top: 12px; }
+  .plate { margin-top: 14px; padding-top: 12px; }
 }
 
 /* ---------- Layar sempit ---------- */
@@ -394,7 +434,8 @@ h1, h2, p, ol { margin: 0; }
     grid-template-areas: "stage" "reading" "score";
   }
 
-  .switch { width: 100%; }
+  .band-actions { width: 100%; }
+  .switch { flex: 1; }
   .switch button { flex: 1; }
   .tempo-value { font-size: 4.5rem; }
 }
