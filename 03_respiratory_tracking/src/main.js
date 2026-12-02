@@ -246,7 +246,8 @@ for (const type of ["down", "move", "up"]) {
   });
 }
 
-$("window").textContent = PARAMS.windowSec;
+document.querySelectorAll("[data-window]").forEach((el) => (el.textContent = PARAMS.windowSec));
+chart.setAttribute("aria-label", `Grafik sinyal napas ${PARAMS.windowSec} detik terakhir`);
 methodButtons.forEach((b) => {
   b.disabled = true; // aktif setelah kamera menyala
   b.addEventListener("click", () => selectMethod(b.dataset.method));

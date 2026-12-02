@@ -3,10 +3,10 @@
 // Implementasi di bawah hanya baseline paling polos supaya app bisa berjalan.
 
 export const PARAMS = {
-  windowSec: 60, // panjang jendela analisis (detik)
-  // Data minimal sebelum laju tampil: jendela penuh. Sengaja 2 detik di bawah windowSec,
-  // sebab sampel terlama dibuang saat lebih tua dari windowSec sehingga rentang data tidak pernah tepat 60.
-  minSec: 58,
+  windowSec: 30, // panjang jendela analisis (detik)
+  // Data minimal sebelum laju tampil. Jendela belum penuh pun boleh: gerbang puncak
+  // (minPeaks) tetap menahan angka sampai datanya cukup.
+  minSec: 20,
   updateMs: 2000, // interval pembaruan angka laju (milidetik)
   resampleHz: 10, // TODO: laju grid tetap hasil resampling (Hz)
   bandLowHz: 0.1, // TODO: batas bawah band-pass (Hz) = 6 napas/menit
