@@ -11,7 +11,7 @@ Aplikasi webcam live yang melacak naik-turun bahu, mengubahnya menjadi sinyal na
 | Item       | Tautan              |
 | ---------- | ------------------- |
 | URL app    | https://stm-if25-40305-123140184-03respirat.vercel.app/ |
-| Video demo | _(belum diunggah)_  |
+| Video demo | https://drive.google.com/file/d/13BFn8aPnNpNEgj-lbhoLpDMhfKn3ZZhn/view?usp=sharing |
 
 ## Cara Pakai
 
