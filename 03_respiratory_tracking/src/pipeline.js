@@ -12,14 +12,14 @@ export const PARAMS = {
   bandLowHz: 0.1, // TODO: batas bawah band-pass (Hz) = 6 napas/menit
   bandHighHz: 0.5, // TODO: batas atas band-pass (Hz) = 30 napas/menit
   zeroPhase: true, // TODO: filter dua arah (tanpa pergeseran fase) atau satu arah
-  minPeakFrac: 0.2, // TODO: puncak harus setinggi sekian x puncak tertinggi di jendela
+  minPeakFrac: 0.2, // puncak harus setinggi sekian x puncak tertinggi di jendela
   minPeakGapSec: 2, // TODO: jarak minimum antarpuncak (detik) = 30 napas/menit
   minPeaks: 4, // TODO: gerbang: jumlah puncak minimum (3 selang)
-  maxSpread: 1.0, // TODO: gerbang: (selang terpanjang - terpendek) / median selang
+  maxSpread: 1.0, // gerbang: (selang terpanjang - terpendek) / median selang
   minRate: 6, // TODO: gerbang: laju minimum yang dianggap masuk akal (napas/menit)
   maxRate: 30, // TODO: gerbang: laju maksimum yang dianggap masuk akal (napas/menit)
   smoothN: 5, // jumlah estimasi terakhir untuk median
-  holdRejects: 3, // TODO: penolakan gerbang beruntun sebelum angka dikosongkan
+  holdRejects: 3, // penolakan gerbang beruntun sebelum angka dikosongkan
 };
 
 // Interpolasi linear: nilai (xs, ys) di tiap titik `at`. xs naik, `at` naik.
@@ -122,17 +122,26 @@ function findPeaks(t, x) {
 }
 
 // Satu estimasi dari jendela ini: 60 / median selang antarpuncak, atau alasan gerbang menolak.
-function rawRate(t, x) {
-  const p = findPeaks(t, x);
-  if (p.length < PARAMS.minPeaks) return { reason: `puncak napas kurang dari ${PARAMS.minPeaks}` };
-  const gaps = p.slice(1).map((v, i) => v - p[i]);
-  const med = median(gaps);
-  if ((Math.max(...gaps) - Math.min(...gaps)) / med > PARAMS.maxSpread)
-    return { reason: "jarak antarpuncak tidak teratur" };
-  const rate = 60 / med;
+// peaks (waktu puncak) dan gap (median selang, detik) ikut dikembalikan untuk ditampilkan.
+export function analyzeWindow(t, x) {
+  const peaks = findPeaks(t, x);
+  const gaps = peaks.slice(1).map((v, i) => v - peaks[i]);
+  const gap = gaps.length ? median(gaps) : null;
+  const reject = (reason) => ({ peaks, gap, reason });
+  if (peaks.length < PARAMS.minPeaks) return reject(`puncak napas kurang dari ${PARAMS.minPeaks}`);
+  if ((Math.max(...gaps) - Math.min(...gaps)) / gap > PARAMS.maxSpread)
+    return reject("jarak antarpuncak tidak teratur");
+  const rate = 60 / gap;
   if (rate < PARAMS.minRate || rate > PARAMS.maxRate)
-    return { reason: `laju di luar ${PARAMS.minRate}-${PARAMS.maxRate} napas/menit` };
-  return { rate };
+    return reject(`laju di luar ${PARAMS.minRate}-${PARAMS.maxRate} napas/menit`);
+  return { peaks, gap, rate };
+}
+
+// Pembanding tanpa preprocessing: hanya dikurangi rata-rata, lalu cara hitung dan gerbang yang sama.
+// Satu jendela saja, tanpa median dan penahanan. null kalau ditolak.
+export function rawComparisonRate(t, v) {
+  const mean = v.reduce((a, b) => a + b, 0) / v.length;
+  return analyzeWindow(t, v.map((vi) => vi - mean)).rate ?? null;
 }
 
 // Estimasi terakhir untuk perataan median, dan jumlah penolakan beruntun.
@@ -148,7 +157,7 @@ export function resetRate() {
 // reason = alasan gerbang menolak jendela ini, atau null kalau diterima.
 // Saat ditolak, angka lama ditahan sampai holdRejects penolakan beruntun.
 export function estimateRate(t, x) {
-  const { rate, reason = null } = rawRate(t, x);
+  const { rate, reason = null } = analyzeWindow(t, x);
   if (reason) {
     if (++rejects >= PARAMS.holdRejects) recent.length = 0;
   } else {

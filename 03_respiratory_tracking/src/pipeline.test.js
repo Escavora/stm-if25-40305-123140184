@@ -1,7 +1,7 @@
 // Uji kecil tanpa browser: `node --test src/pipeline.test.js` dari folder 03_respiratory_tracking.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { preprocess, estimateRate, resetRate } from './pipeline.js';
+import { preprocess, estimateRate, resetRate, analyzeWindow, rawComparisonRate } from './pipeline.js';
 
 // Sinus murni berfrekuensi hz selama 30 detik, fps naik-turun seperti webcam.
 function sinus(hz) {
@@ -76,4 +76,13 @@ test('angka ditahan selama 2 penolakan, dikosongkan pada penolakan ketiga', () =
   estimateRate(t, datar);
   estimateRate(t, x);
   assert.ok(estimateRate(t, datar).rate != null);
+});
+
+test('analyzeWindow dan rawComparisonRate pada sinus 0,25 Hz', () => {
+  const { t, x } = sinus(0.25);
+  const { peaks, gap } = analyzeWindow(t, x);
+  assert.ok(peaks.length >= 7 && peaks.every((p) => t.includes(p)));
+  assert.ok(Math.abs(gap - 4) < 0.1);
+  // offset besar (posisi piksel mentah bernilai negatif) tidak boleh menggagalkan pembanding
+  assert.ok(Math.abs(rawComparisonRate(t, x.map((v) => v - 300)) - 15) < 0.5);
 });

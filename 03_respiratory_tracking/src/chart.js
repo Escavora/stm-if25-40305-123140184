@@ -10,7 +10,7 @@ function readColors(el) {
 }
 
 // tNow: waktu sekarang (detik sejak kamera menyala); t: waktu tiap sampel;
-// series: [{ values, color: 'raw' | 'pencil', width }]
+// series: [{ values, color: 'raw' | 'pencil', width, marks? }]; marks: waktu sampel yang diberi titik
 export function drawSignal(canvas, tNow, t, series, windowSec) {
   colors ??= readColors(canvas);
   const dpr = window.devicePixelRatio || 1;
@@ -58,7 +58,7 @@ export function drawSignal(canvas, tNow, t, series, windowSec) {
   if (t.length < 2) return;
   const pad = 10;
 
-  series.forEach(({ values, color, width }, lane) => {
+  series.forEach(({ values, color, width, marks = [] }, lane) => {
     const laneBottom = top + (lane + 1) * laneH;
     let lo = Infinity;
     let hi = -Infinity;
@@ -79,5 +79,11 @@ export function drawSignal(canvas, tNow, t, series, windowSec) {
     });
     ctx.stroke();
 
+    ctx.fillStyle = colors.ink;
+    for (const mt of marks) {
+      ctx.beginPath();
+      ctx.arc(xOf(mt), yOf(values[t.indexOf(mt)]), 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
   });
 }

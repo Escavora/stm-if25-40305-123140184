@@ -69,9 +69,14 @@
           Tekan "Mulai kamera" lalu izinkan akses kamera.
         </p>
         <p class="meta">
-          <span id="fps">-- fps</span> · jendela
+          <span id="fps">-- fps</span> · data <span id="buffer">0</span> /
           <span data-window>30</span> detik
         </p>
+        <dl class="stats">
+          <div><dt>Puncak terhitung</dt><dd id="stat-peaks">—</dd></div>
+          <div><dt>Jarak napas (detik)</dt><dd id="stat-gap">—</dd></div>
+          <div><dt>Laju tanpa preprocessing</dt><dd id="stat-raw">—</dd></div>
+        </dl>
         <button type="button" id="reset" class="reset" disabled>
           Ulangi pengukuran
         </button>
@@ -96,6 +101,7 @@
           <p class="legend">
             <span class="key key-raw">mentah</span>
             <span class="key key-proc">setelah preprocessing</span>
+            <span class="key key-peak">puncak</span>
           </p>
         </div>
         <canvas

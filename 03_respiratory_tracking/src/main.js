@@ -1,6 +1,13 @@
 import { createClassicMethod } from "./methodClassic.js";
 import { createPoseMethod } from "./methodPose.js";
-import { PARAMS, preprocess, estimateRate, resetRate } from "./pipeline.js";
+import {
+  PARAMS,
+  preprocess,
+  estimateRate,
+  resetRate,
+  analyzeWindow,
+  rawComparisonRate,
+} from "./pipeline.js";
 import { drawSignal } from "./chart.js";
 
 const $ = (id) => document.getElementById(id);
@@ -35,6 +42,14 @@ function setRate(rate) {
   const el = $("rate");
   el.textContent = rate == null ? "—" : rateFormat.format(rate);
   el.toggleAttribute("data-empty", rate == null);
+}
+
+// Tiga angka pendukung di bawah status; tanpa argumen berarti dikosongkan.
+function setStats({ peaks = null, gap = null, rawRate = null } = {}) {
+  const show = (id, v, f = rateFormat) => ($(id).textContent = v == null ? "—" : f.format(v));
+  show("stat-peaks", peaks, new Intl.NumberFormat("id-ID"));
+  show("stat-gap", gap);
+  show("stat-raw", rawRate);
 }
 
 async function startCamera() {
@@ -72,6 +87,7 @@ async function selectMethod(key) {
   samples = [];
   resetRate();
   setRate(null);
+  setStats();
   stage.dataset.method = key;
   $("guide").dataset.method = key; // panduan menyembunyikan poin khusus Metode A saat B aktif
   $("prep").hidden = key !== "A"; // saklar preprocessing frame hanya untuk Metode A
@@ -117,6 +133,7 @@ function loop(now) {
   frameTimes.push(t);
   while (t - frameTimes[0] > 1) frameTimes.shift();
   $("fps").textContent = `${frameTimes.length} fps`;
+  $("buffer").textContent = samples.length ? Math.round(t - samples[0].t) : 0;
 
   const ts = samples.map((s) => s.t);
   const raw = samples.map((s) => s.v);
@@ -127,22 +144,28 @@ function loop(now) {
     ts,
     [
       { values: raw, color: "raw", width: 2 },
-      { values: processed, color: "pencil", width: 3.5 },
+      {
+        values: processed,
+        color: "pencil",
+        width: 3.5,
+        marks: ts.length ? analyzeWindow(ts, processed).peaks : [],
+      },
     ],
     PARAMS.windowSec,
   );
 
   if (now - lastUpdate >= PARAMS.updateMs) {
     lastUpdate = now;
-    updateRate(result, ts, processed);
+    updateRate(result, ts, raw, processed);
   }
 }
 
-function updateRate(result, ts, processed) {
+function updateRate(result, ts, raw, processed) {
   const hint = method.hint();
   if (hint || result.y == null) {
     // Angka lama tidak boleh tertinggal di layar saat bahu tidak terlacak.
     setRate(null);
+    setStats();
     resetRate();
     return setStatus(
       hint || "Bahu tidak terdeteksi. Mundur sedikit sampai kedua bahu terlihat.",
@@ -153,6 +176,7 @@ function updateRate(result, ts, processed) {
   const span = ts.length > 1 ? ts[ts.length - 1] - ts[0] : 0;
   if (span < PARAMS.minSec) {
     setRate(null);
+    setStats();
     return setStatus(
       `Mengumpulkan data... ${Math.floor(span)} dari ${PARAMS.minSec} detik`,
       "wait",
@@ -160,6 +184,8 @@ function updateRate(result, ts, processed) {
   }
   const { rate, reason } = estimateRate(ts, processed);
   setRate(rate);
+  const { peaks, gap } = analyzeWindow(ts, processed);
+  setStats({ peaks: peaks.length, gap, rawRate: rawComparisonRate(ts, raw) });
   if (!reason)
     return setStatus(`Bahu terlacak. Angka diperbarui tiap ${PARAMS.updateMs / 1000} detik.`);
   setStatus(
