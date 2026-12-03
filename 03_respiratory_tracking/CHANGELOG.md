@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `2026-12-03 10:43 WIB` — The chart marks each counted breath, and the page shows the peak count, the median breath interval, the seconds of data collected and a rate computed without preprocessing (9a89ff4, @Escavora)
 - `2026-12-02 18:24 WIB` — The breathing rate is now computed from the time between breaths and shown as the median of the last five readings; no number is shown when too few breaths are found, their spacing is uneven, or the rate falls outside 6–30 per minute (f0ce6af, @Escavora)
 - `2026-12-02 18:14 WIB` — Both methods now clean the breathing signal before the rate is computed: it is smoothed onto an even time grid, the slow drift is removed, and only breathing-speed movement is kept (fc3cb05, @Escavora)
 - `2026-11-28 23:07 WIB` — Method A blurs and equalizes each frame before tracking, with on-screen switches to turn each step off for comparison (#4, @Escavora)
@@ -18,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `2026-12-03 10:43 WIB` — The raw and processed signals are drawn in separate lanes instead of on top of each other (b7f8938, @Escavora)
 - `2026-12-03 09:04 WIB` — The breathing rate is rejected less often: smaller breaths still count when one movement spike is in the window, and normal variation in breath spacing is accepted (3658122, @Escavora)
 - `2026-12-03 09:04 WIB` — The last breathing rate stays on screen until three readings in a row fail, and the status line says why a reading failed (905f020, @Escavora)
 - `2026-12-02 20:54 WIB` — The unit under the breathing rate now reads "napas/menit (bpm)" (5e2b90e, @Escavora)
