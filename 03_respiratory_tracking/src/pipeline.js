@@ -12,10 +12,10 @@ export const PARAMS = {
   bandLowHz: 0.1, // TODO: batas bawah band-pass (Hz) = 6 napas/menit
   bandHighHz: 0.5, // TODO: batas atas band-pass (Hz) = 30 napas/menit
   zeroPhase: true, // TODO: filter dua arah (tanpa pergeseran fase) atau satu arah
-  minPeakFrac: 0.3, // TODO: puncak harus setinggi sekian x puncak tertinggi di jendela
+  minPeakFrac: 0.2, // TODO: puncak harus setinggi sekian x puncak tertinggi di jendela
   minPeakGapSec: 2, // TODO: jarak minimum antarpuncak (detik) = 30 napas/menit
   minPeaks: 4, // TODO: gerbang: jumlah puncak minimum (3 selang)
-  maxSpread: 0.5, // TODO: gerbang: (selang terpanjang - terpendek) / median selang
+  maxSpread: 1.0, // TODO: gerbang: (selang terpanjang - terpendek) / median selang
   minRate: 6, // TODO: gerbang: laju minimum yang dianggap masuk akal (napas/menit)
   maxRate: 30, // TODO: gerbang: laju maksimum yang dianggap masuk akal (napas/menit)
   smoothN: 5, // jumlah estimasi terakhir untuk median

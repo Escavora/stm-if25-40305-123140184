@@ -61,9 +61,9 @@ Webcam → Lacak bahu (A atau B) → Sinyal y(t)
 
 **Estimasi laju napas** (`estimateRate`):
 
-1. Cari puncak lokal yang setinggi minimal 30% puncak tertinggi di jendela, dengan jarak minimal 2 detik.
+1. Cari puncak lokal yang setinggi minimal 20% puncak tertinggi di jendela, dengan jarak minimal 2 detik.
 2. Laju = 60 ÷ median selang waktu antarpuncak.
-3. Gerbang: jendela ditolak kalau puncak kurang dari 4, selisih selang terpanjang dan terpendek lebih dari 50% median, atau laju di luar 6–30 napas/menit.
+3. Gerbang: jendela ditolak kalau puncak kurang dari 4, selisih selang terpanjang dan terpendek lebih dari 100% median, atau laju di luar 6–30 napas/menit.
 4. Angka yang tampil = median dari 5 estimasi terakhir yang diterima.
 5. Saat jendela ditolak, angka terakhir ditahan dan alasannya tampil di status. Pada penolakan ketiga beruntun, angka dikosongkan (tampil "—") beserta riwayatnya. Riwayat juga dikosongkan saat bahu tidak terlacak atau pengukuran diulang.
 
@@ -79,10 +79,10 @@ Webcam → Lacak bahu (A atau B) → Sinyal y(t)
 | Laju resampling                   | 10 Hz _(tinjau)_                | Napas di bawah 0,5 Hz, jadi 10 Hz sudah jauh di atas batas Nyquist.                                                                                                                                                                |
 | Pita filter                       | 0,1–0,5 Hz _(tinjau)_           | Setara 6–30 napas/menit. Membuang drift di bawah pita dan jitter di atasnya.                                                                                                                                                       |
 | Arah filter                       | maju lalu mundur _(tinjau)_     | Puncak tidak bergeser waktunya. Konsekuensi: sampel paling baru di ujung jendela paling kurang andal.                                                                                                                              |
-| Tinggi puncak minimum             | 30% puncak tertinggi _(tinjau)_ | Membuang riak kecil yang bukan napas.                                                                                                                                                                                              |
+| Tinggi puncak minimum             | 20% puncak tertinggi _(tinjau)_ | Membuang riak kecil yang bukan napas.                                                                                                                                                                                              |
 | Jarak minimum antarpuncak         | 2 detik _(tinjau)_              | Setara 30 napas/menit, batas atas pita filter.                                                                                                                                                                                     |
 | Gerbang jumlah puncak             | minimal 4 _(tinjau)_            | Tiga selang cukup untuk median yang bermakna.                                                                                                                                                                                      |
-| Gerbang keteraturan selang        | selisih ≤ 50% median _(tinjau)_  | Menolak jendela yang puncaknya tidak beraturan.                                                                                                                                                                                    |
+| Gerbang keteraturan selang        | selisih ≤ 100% median _(tinjau)_ | Menolak jendela yang puncaknya tidak beraturan.                                                                                                                                                                                    |
 | Gerbang laju                      | 6–30 napas/menit _(tinjau)_     | Rentang lebar di sekitar napas istirahat yang umum (12–20/menit), selaras dengan pita filter.                                                                                                                                      |
 | Perataan angka                    | median 5 estimasi               | Meredam satu lonjakan tanpa terlalu memperlambat angka.                                                                                                                                                                            |
 | Penahanan angka                   | 3 penolakan beruntun _(tinjau)_ | Satu gerak badan atau napas dangkal tidak langsung menghapus angka. Angka yang tampil bisa angka lama.                                                                                                                             |
