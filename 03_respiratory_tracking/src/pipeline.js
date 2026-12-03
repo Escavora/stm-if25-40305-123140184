@@ -1,6 +1,4 @@
 // Tahap sinyal: dari posisi bahu per frame menjadi laju napas.
-// Semua isi file ini adalah BAGIAN RANCANGAN PIPELINE yang harus ditentukan sendiri.
-// Implementasi di bawah hanya baseline paling polos supaya app bisa berjalan.
 
 export const PARAMS = {
   windowSec: 30, // panjang jendela analisis (detik)
@@ -8,16 +6,16 @@ export const PARAMS = {
   // (minPeaks) tetap menahan angka sampai datanya cukup.
   minSec: 20,
   updateMs: 2000, // interval pembaruan angka laju (milidetik)
-  resampleHz: 10, // TODO: laju grid tetap hasil resampling (Hz)
-  bandLowHz: 0.1, // TODO: batas bawah band-pass (Hz) = 6 napas/menit
-  bandHighHz: 0.5, // TODO: batas atas band-pass (Hz) = 30 napas/menit
-  zeroPhase: true, // TODO: filter dua arah (tanpa pergeseran fase) atau satu arah
+  resampleHz: 10, // laju grid tetap hasil resampling (Hz)
+  bandLowHz: 0.1, // batas bawah band-pass (Hz) = 6 napas/menit
+  bandHighHz: 0.5, // batas atas band-pass (Hz) = 30 napas/menit
+  zeroPhase: true, // filter dua arah (tanpa pergeseran fase) atau satu arah
   minPeakFrac: 0.2, // puncak harus setinggi sekian x puncak tertinggi di jendela
-  minPeakGapSec: 2, // TODO: jarak minimum antarpuncak (detik) = 30 napas/menit
-  minPeaks: 4, // TODO: gerbang: jumlah puncak minimum (3 selang)
+  minPeakGapSec: 2, // jarak minimum antarpuncak (detik) = 30 napas/menit
+  minPeaks: 4, // gerbang: jumlah puncak minimum (3 selang)
   maxSpread: 1.0, // gerbang: (selang terpanjang - terpendek) / median selang
-  minRate: 6, // TODO: gerbang: laju minimum yang dianggap masuk akal (napas/menit)
-  maxRate: 30, // TODO: gerbang: laju maksimum yang dianggap masuk akal (napas/menit)
+  minRate: 6, // gerbang: laju minimum yang dianggap masuk akal (napas/menit)
+  maxRate: 30, // gerbang: laju maksimum yang dianggap masuk akal (napas/menit)
   smoothN: 5, // jumlah estimasi terakhir untuk median
   holdRejects: 3, // penolakan gerbang beruntun sebelum angka dikosongkan
 };
