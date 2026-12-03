@@ -43,14 +43,14 @@ test('preprocess mengembalikan salinan bila data terlalu pendek', () => {
 test('estimateRate membaca 0,25 Hz sebagai 15 napas/menit', () => {
   resetRate();
   const { t, x } = sinus(0.25);
-  assert.ok(Math.abs(estimateRate(t, x) - 15) < 0.5);
+  assert.ok(Math.abs(estimateRate(t, x).rate - 15) < 0.5);
 });
 
 test('estimateRate menolak sinyal datar dan sinyal dengan terlalu sedikit puncak', () => {
   resetRate();
   const { t, x } = sinus(0.05); // 1,5 siklus dalam 30 detik
-  assert.equal(estimateRate(t, x), null);
-  assert.equal(estimateRate(t, x.map(() => 0)), null);
+  assert.equal(estimateRate(t, x).rate, null);
+  assert.match(estimateRate(t, x.map(() => 0)).reason, /puncak/);
 });
 
 test('median 5 estimasi meredam satu lonjakan, dan resetRate mengosongkan riwayat', () => {
@@ -58,7 +58,22 @@ test('median 5 estimasi meredam satu lonjakan, dan resetRate mengosongkan riwaya
   const a = sinus(0.25);
   const b = sinus(0.3); // 18 napas/menit
   for (let i = 0; i < 4; i++) estimateRate(a.t, a.x);
-  assert.ok(Math.abs(estimateRate(b.t, b.x) - 15) < 0.5); // median {15,15,15,15,18}
+  assert.ok(Math.abs(estimateRate(b.t, b.x).rate - 15) < 0.5); // median {15,15,15,15,18}
   resetRate();
-  assert.ok(Math.abs(estimateRate(b.t, b.x) - 18) < 0.5);
+  assert.ok(Math.abs(estimateRate(b.t, b.x).rate - 18) < 0.5);
+});
+
+test('angka ditahan selama 2 penolakan, dikosongkan pada penolakan ketiga', () => {
+  resetRate();
+  const { t, x } = sinus(0.25);
+  const datar = x.map(() => 0);
+  estimateRate(t, x);
+  for (let i = 0; i < 2; i++) assert.ok(Math.abs(estimateRate(t, datar).rate - 15) < 0.5);
+  assert.equal(estimateRate(t, datar).rate, null);
+  // jendela yang diterima mengulang hitungan penolakan dari nol
+  estimateRate(t, x);
+  estimateRate(t, datar);
+  estimateRate(t, datar);
+  estimateRate(t, x);
+  assert.ok(estimateRate(t, datar).rate != null);
 });

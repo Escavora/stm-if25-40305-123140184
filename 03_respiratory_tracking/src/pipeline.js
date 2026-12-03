@@ -19,6 +19,7 @@ export const PARAMS = {
   minRate: 6, // TODO: gerbang: laju minimum yang dianggap masuk akal (napas/menit)
   maxRate: 30, // TODO: gerbang: laju maksimum yang dianggap masuk akal (napas/menit)
   smoothN: 5, // jumlah estimasi terakhir untuk median
+  holdRejects: 3, // TODO: penolakan gerbang beruntun sebelum angka dikosongkan
 };
 
 // Interpolasi linear: nilai (xs, ys) di tiap titik `at`. xs naik, `at` naik.
@@ -120,32 +121,40 @@ function findPeaks(t, x) {
   return peaks.map((i) => t[i]);
 }
 
-// Satu estimasi dari jendela ini: 60 / median selang antarpuncak. null kalau gerbang menolak.
+// Satu estimasi dari jendela ini: 60 / median selang antarpuncak, atau alasan gerbang menolak.
 function rawRate(t, x) {
   const p = findPeaks(t, x);
-  if (p.length < PARAMS.minPeaks) return null;
+  if (p.length < PARAMS.minPeaks) return { reason: `puncak napas kurang dari ${PARAMS.minPeaks}` };
   const gaps = p.slice(1).map((v, i) => v - p[i]);
   const med = median(gaps);
-  if ((Math.max(...gaps) - Math.min(...gaps)) / med > PARAMS.maxSpread) return null; // selang terlalu tidak teratur
+  if ((Math.max(...gaps) - Math.min(...gaps)) / med > PARAMS.maxSpread)
+    return { reason: "jarak antarpuncak tidak teratur" };
   const rate = 60 / med;
-  return rate >= PARAMS.minRate && rate <= PARAMS.maxRate ? rate : null;
+  if (rate < PARAMS.minRate || rate > PARAMS.maxRate)
+    return { reason: `laju di luar ${PARAMS.minRate}-${PARAMS.maxRate} napas/menit` };
+  return { rate };
 }
 
-// Estimasi terakhir untuk perataan median; dikosongkan saat gerbang menolak atau pengukuran diulang.
+// Estimasi terakhir untuk perataan median, dan jumlah penolakan beruntun.
 const recent = [];
+let rejects = 0;
 export function resetRate() {
   recent.length = 0;
+  rejects = 0;
 }
 
-// x: sinyal hasil preprocess. Kembalikan napas/menit, atau null kalau belum bisa dihitung.
-// Median dari smoothN estimasi terakhir (kurang dari itu pun dipakai apa adanya).
+// x: sinyal hasil preprocess. Kembalikan { rate, reason }:
+// rate = median dari smoothN estimasi terakhir (napas/menit), atau null kalau belum ada;
+// reason = alasan gerbang menolak jendela ini, atau null kalau diterima.
+// Saat ditolak, angka lama ditahan sampai holdRejects penolakan beruntun.
 export function estimateRate(t, x) {
-  const rate = x.length > 2 ? rawRate(t, x) : null;
-  if (rate == null) {
-    resetRate();
-    return null;
+  const { rate, reason = null } = rawRate(t, x);
+  if (reason) {
+    if (++rejects >= PARAMS.holdRejects) recent.length = 0;
+  } else {
+    rejects = 0;
+    recent.push(rate);
+    if (recent.length > PARAMS.smoothN) recent.shift();
   }
-  recent.push(rate);
-  if (recent.length > PARAMS.smoothN) recent.shift();
-  return median(recent);
+  return { rate: recent.length ? median(recent) : null, reason };
 }

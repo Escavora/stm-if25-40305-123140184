@@ -34,7 +34,7 @@ Menjalankan secara lokal: `python -m http.server` di folder ini, lalu buka `http
 ```
 Webcam → Lacak bahu (A atau B) → Sinyal y(t)
        → Resample 10 Hz → Detrend linear → Band-pass 0,1–0,5 Hz → Kembali ke waktu asli
-       → Cari puncak → 60 ÷ median selang antarpuncak → Gerbang → Median 5 estimasi → Laju napas
+       → Cari puncak → 60 ÷ median selang antarpuncak → Gerbang → Median 5 estimasi (ditahan saat ditolak) → Laju napas
 ```
 
 **Metode A — Klasik:** optical flow Lucas-Kanade piramida (ditulis sendiri di `src/lk.js`, tanpa OpenCV) di dalam kotak bahu yang diseret pengguna.
@@ -63,8 +63,9 @@ Webcam → Lacak bahu (A atau B) → Sinyal y(t)
 
 1. Cari puncak lokal yang setinggi minimal 30% puncak tertinggi di jendela, dengan jarak minimal 2 detik.
 2. Laju = 60 ÷ median selang waktu antarpuncak.
-3. Gerbang: tidak ada angka (tampil "—") kalau puncak kurang dari 4, selisih selang terpanjang dan terpendek lebih dari 50% median, atau laju di luar 6–30 napas/menit.
-4. Angka yang tampil = median dari 5 estimasi terakhir. Riwayat dikosongkan saat gerbang menolak atau pengukuran diulang.
+3. Gerbang: jendela ditolak kalau puncak kurang dari 4, selisih selang terpanjang dan terpendek lebih dari 50% median, atau laju di luar 6–30 napas/menit.
+4. Angka yang tampil = median dari 5 estimasi terakhir yang diterima.
+5. Saat jendela ditolak, angka terakhir ditahan dan alasannya tampil di status. Pada penolakan ketiga beruntun, angka dikosongkan (tampil "—") beserta riwayatnya. Riwayat juga dikosongkan saat bahu tidak terlacak atau pengukuran diulang.
 
 ## Parameter Penting
 
@@ -81,9 +82,10 @@ Webcam → Lacak bahu (A atau B) → Sinyal y(t)
 | Tinggi puncak minimum             | 30% puncak tertinggi _(tinjau)_ | Membuang riak kecil yang bukan napas.                                                                                                                                                                                              |
 | Jarak minimum antarpuncak         | 2 detik _(tinjau)_              | Setara 30 napas/menit, batas atas pita filter.                                                                                                                                                                                     |
 | Gerbang jumlah puncak             | minimal 4 _(tinjau)_            | Tiga selang cukup untuk median yang bermakna.                                                                                                                                                                                      |
-| Gerbang keteraturan selang        | selisih ≤ 50% median _(tinjau)_ | Menolak jendela yang puncaknya tidak beraturan.                                                                                                                                                                                    |
+| Gerbang keteraturan selang        | selisih ≤ 50% median _(tinjau)_  | Menolak jendela yang puncaknya tidak beraturan.                                                                                                                                                                                    |
 | Gerbang laju                      | 6–30 napas/menit _(tinjau)_     | Rentang lebar di sekitar napas istirahat yang umum (12–20/menit), selaras dengan pita filter.                                                                                                                                      |
 | Perataan angka                    | median 5 estimasi               | Meredam satu lonjakan tanpa terlalu memperlambat angka.                                                                                                                                                                            |
+| Penahanan angka                   | 3 penolakan beruntun _(tinjau)_ | Satu gerak badan atau napas dangkal tidak langsung menghapus angka. Angka yang tampil bisa angka lama.                                                                                                                             |
 | ROI maksimal Metode A             | tinggi 120 px                   | Lebih tinggi dari ini ikut mengambil wajah atau dada.                                                                                                                                                                              |
 
 ## Sinyal Sebelum dan Sesudah Preprocessing
@@ -117,6 +119,7 @@ _(Metode dan preprocessing terbaik beserta alasannya, berdasarkan tabel uji di a
 - Gerak badan, perubahan cahaya, dan pakaian longgar diperkirakan mengganggu kedua metode. _(Konfirmasi lewat uji sendiri.)_
 - Metode A butuh ROI yang diseret manual dan area bahu yang cukup bertekstur. Kotak lebih tinggi dari 120 px ditolak.
 - Metode B butuh kepala dan kedua bahu terlihat, serta koneksi internet saat pertama memuat model dan WASM dari CDN.
+- Saat gerbang menolak, angka lama masih tampil sekitar 4 detik sebelum dikosongkan.
 - Filter dua arah membuat sampel paling baru di ujung jendela paling kurang andal.
 - Hanya satu orang yang diproses (`numPoses: 1`).
 

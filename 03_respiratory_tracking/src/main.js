@@ -158,8 +158,16 @@ function updateRate(result, ts, processed) {
       "wait",
     );
   }
-  setRate(estimateRate(ts, processed));
-  setStatus(`Bahu terlacak. Angka diperbarui tiap ${PARAMS.updateMs / 1000} detik.`);
+  const { rate, reason } = estimateRate(ts, processed);
+  setRate(rate);
+  if (!reason)
+    return setStatus(`Bahu terlacak. Angka diperbarui tiap ${PARAMS.updateMs / 1000} detik.`);
+  setStatus(
+    rate == null
+      ? `Bahu terlacak, tapi laju belum bisa dihitung: ${reason}.`
+      : `Menahan angka terakhir: ${reason}.`,
+    "warn",
+  );
 }
 
 // Setiap tanda digambar dua kali: halo kertas di bawah, biru pensil di atas,
