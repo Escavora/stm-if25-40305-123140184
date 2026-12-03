@@ -52,22 +52,22 @@ Layar juga menampilkan marker peak, jumlah peak, median interval, dan **laju tan
 
 ## Parameter
 
-| Parameter                | Nilai                   | Alasan                                                                |
-| ------------------------ | ----------------------- | --------------------------------------------------------------------- |
-| Window analisis          | 30 detik                | Cukup untuk beberapa peak; 60 detik terasa terlalu lama               |
-| Minimum data             | 20 detik                | Angka muncul lebih cepat                                              |
-| Update interval          | 2 detik                 | Cukup responsif tanpa angka yang berkedip                             |
-| Resampling rate          | 10 Hz                   | Jauh di atas batas Nyquist untuk napas                                |
-| Band-pass                | 0,1–0,5 Hz              | Setara 6–30 napas/menit                                               |
-| Mode filter              | zero-phase              | Posisi peak tidak bergeser                                            |
-| Peak threshold           | 20% dari peak tertinggi | Pada 30%, satu spike gerak badan membuat peak napas kecil terbuang    |
-| Minimum peak distance    | 2 detik                 | Setara 30 napas/menit                                                 |
-| Minimum peak             | 4                       | Tiga interval untuk median                                            |
-| Maksimum interval spread | 100% median             | Pada 50%, napas yang teratur pun hampir selalu ditolak                |
-| Rentang laju valid       | 6–30 napas/menit        | Mengikuti band-pass                                                   |
-| Smoothing                | median 5 estimasi       | Meredam spike                                                         |
-| Hold                     | 3 penolakan beruntun    | Satu gangguan singkat tidak langsung menghapus angka                  |
-| Tinggi ROI maksimum (A)  | 120 px                  | ROI lebih tinggi ikut mengambil wajah atau dada                       |
+| Parameter                | Nilai                   | Alasan                                                             |
+| ------------------------ | ----------------------- | ------------------------------------------------------------------ |
+| Window analisis          | 30 detik                | Cukup untuk beberapa peak; 60 detik terasa terlalu lama            |
+| Minimum data             | 20 detik                | Angka muncul lebih cepat                                           |
+| Update interval          | 2 detik                 | Cukup responsif tanpa angka yang berkedip                          |
+| Resampling rate          | 10 Hz                   | Jauh di atas batas Nyquist untuk napas                             |
+| Band-pass                | 0,1–0,5 Hz              | Setara 6–30 napas/menit                                            |
+| Mode filter              | zero-phase              | Posisi peak tidak bergeser                                         |
+| Peak threshold           | 20% dari peak tertinggi | Pada 30%, satu spike gerak badan membuat peak napas kecil terbuang |
+| Minimum peak distance    | 2 detik                 | Setara 30 napas/menit                                              |
+| Minimum peak             | 4                       | Tiga interval untuk median                                         |
+| Maksimum interval spread | 100% median             | Pada 50%, napas yang teratur pun hampir selalu ditolak             |
+| Rentang laju valid       | 6–30 napas/menit        | Mengikuti band-pass                                                |
+| Smoothing                | median 5 estimasi       | Meredam spike                                                      |
+| Hold                     | 3 penolakan beruntun    | Satu gangguan singkat tidak langsung menghapus angka               |
+| Tinggi ROI maksimum (A)  | 120 px                  | ROI lebih tinggi ikut mengambil wajah atau dada                    |
 
 ## Sinyal Sebelum dan Sesudah Preprocessing
 
@@ -126,13 +126,7 @@ Video diproses sepenuhnya di browser; tidak ada frame yang disimpan atau dikirim
 
 ## Penggunaan AI
 
-Claude Code (Anthropic) dipakai sebagai asisten.
-
-- **Dipilih penulis** dari opsi yang diberikan: sumber sinyal tiap metode, langkah preprocessing, cara menghitung laju, window 30 detik, minimum data 20 detik, dan update 2 detik.
-- **Diusulkan AI, dipilih setelah dicoba:** peak threshold 20%, interval spread 100%, dan hold 3 penolakan.
-- **Nilai usulan AI yang dipakai apa adanya:** resampling rate, band-pass, mode filter, minimum peak distance, minimum peak, dan rentang laju valid.
-- **Dibantu AI:** kode antarmuka, kamera, optical flow, preprocessing dan estimasi laju, tes unit, debugging, serta penyusunan README termasuk uraian grafik dan kesimpulan.
-- **Dari penulis:** hitungan manual, pengambilan data uji, gambar grafik, dan hasil uji.
+Claude Code dipakai untuk menulis kode, mengusulkan opsi rancangan dan nilai parameter, serta menyusun draf README (Kesimpulan saya tulis ulang dari draf tersebut). Pilihan rancangan, pengujian, data, dan gambar sinyal dari saya.
 
 ## Struktur
 
