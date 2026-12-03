@@ -29,9 +29,10 @@ export function drawSignal(canvas, tNow, t, series, windowSec) {
   const plotW = w - 14; // sisa lebar untuk garis birama penutup di kanan ("kini")
   const xOf = (tt) => plotW - ((tNow - tt) / windowSec) * plotW;
 
-  // garis tengah tipis sebagai acuan
+  // garis tipis pemisah jalur: tiap seri punya jalurnya sendiri supaya tidak saling tumpang tindih
+  const laneH = (bottom - top) / Math.max(1, series.length);
   ctx.fillStyle = colors.rule;
-  ctx.fillRect(0, Math.round((top + bottom) / 2), w, 1);
+  for (let i = 1; i < series.length; i++) ctx.fillRect(0, Math.round(top + i * laneH), w, 1);
 
   // garis paranada atas dan bawah, garis birama pembuka, dan birama penutup tipis-tebal di "kini"
   ctx.fillStyle = colors.ink;
@@ -57,7 +58,8 @@ export function drawSignal(canvas, tNow, t, series, windowSec) {
   if (t.length < 2) return;
   const pad = 10;
 
-  for (const { values, color, width } of series) {
+  series.forEach(({ values, color, width }, lane) => {
+    const laneBottom = top + (lane + 1) * laneH;
     let lo = Infinity;
     let hi = -Infinity;
     for (const v of values) {
@@ -68,13 +70,14 @@ export function drawSignal(canvas, tNow, t, series, windowSec) {
     ctx.strokeStyle = colors[color];
     ctx.lineWidth = width;
     ctx.lineJoin = 'round';
+    const yOf = (v) => laneBottom - pad - ((v - lo) / range) * (laneH - 2 * pad);
     ctx.beginPath();
     values.forEach((v, i) => {
       const x = xOf(t[i]);
-      const y = bottom - pad - ((v - lo) / range) * (bottom - top - 2 * pad);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      if (i === 0) ctx.moveTo(x, yOf(v));
+      else ctx.lineTo(x, yOf(v));
     });
     ctx.stroke();
-  }
+
+  });
 }
